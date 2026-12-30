@@ -200,10 +200,12 @@ function makeBackend(SQL, seed) {
     if (!current) throw new Error("Make the server first: const app = express();");
     const [path, query = ""] = url.split("?"), copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
     const req = { method, path, url, params: {}, query: Object.fromEntries(new URLSearchParams(query)), body: copy(body) || {}, headers: Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])), ip: headers.ip || "1.1.1.1" };
-    let answer = null, code = 200;
+    let answer = null, code = 200, head = null;
     const res = {
       status(c) { code = c; return res; },
-      json(v) { if (answer) throw new Error("TwoAnswers"); answer = { status: code, body: v === undefined ? null : copy(v) }; return res; },
+      json(v) { if (answer) throw new Error("TwoAnswers"); answer = { status: code, body: v === undefined ? null : copy(v) }; if (head) Object.defineProperty(answer, "headers", { value: head }); return res; },
+      set(name, value) { head = { ...head, [name.toLowerCase()]: String(value) }; return res; },
+      cookie(name, value, o = {}) { return res.set("set-cookie", `${name}=${value}${o.httpOnly ? "; HttpOnly" : ""}${o.secure ? "; Secure" : ""}`); },
       send(v) { return res.json(v); }, end() { return res.json(null); }
     };
     const line = [];
@@ -413,6 +415,11 @@ async function reactWorld(l, example) {
 
 function runLevel(l, source, example) {
   const k = kindOf(l);
+  if (l.ts) { // Take the types away before running, and give the check the text as it was written
+    const written = source;
+    source = Babel.transform(source, { filename: "app.ts", presets: ["typescript"] }).code;
+    l = { ...l, check: `const written = ${JSON.stringify(written)};${l.check}` };
+  }
   if (k === "react") return runReact(l, source, example);
   if (k === "sql") return runSql(l, source, example);
   if (k === "html") return example ? Promise.resolve({ logs: [], value: true }) : runHtml(l, source);
@@ -423,7 +430,7 @@ function runLevel(l, source, example) {
 
 // ---------- Colors for code ----------
 const WORDS = {
-  js: /^(const|let|function|return|if|else|for|of|while|async|await|try|catch|throw|new|import|from|export|true|false|null|undefined|typeof)$/,
+  js: /^(const|let|function|return|if|else|for|of|while|async|await|try|catch|throw|new|import|from|export|true|false|null|undefined|typeof|type|interface|string|number|boolean)$/,
   sql: /^(SELECT|FROM|WHERE|AND|OR|ORDER|BY|DESC|ASC|LIMIT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|PRIMARY|KEY|NOT|NULL|UNIQUE|JOIN|ON|GROUP|COUNT|SUM|AVG|MAX|MIN|INTEGER|TEXT|LEFT|HAVING|CASE|WHEN|THEN|ELSE|END|AS|DISTINCT|IN)$/i,
   git: /^(git|status|add|commit|switch|merge|push)$/
 };
