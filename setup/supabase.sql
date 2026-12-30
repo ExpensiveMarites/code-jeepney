@@ -1,4 +1,4 @@
--- Code Jeepney: one saved game for each player.
+-- Kodiskarte: one saved game for each player.
 -- Run this once in Supabase: SQL Editor > New query > paste > Run.
 
 create table if not exists public.game_saves (

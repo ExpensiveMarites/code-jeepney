@@ -568,12 +568,12 @@ LESSONS.find((l) => l.id === "mix-5").title = "Booking list";
 Object.assign(LESSONS.find((l) => l.id === "js-12"), { plan: ["Start with all the products", "Keep only the ones in stock", "Take only the names"], steps: ["learn", "order", "code", "explain"] });
 Object.assign(LESSONS.find((l) => l.id === "sql-clinic"), { plan: ["Start from the bookings table", "Join the patients to get their names", "Keep only the confirmed bookings", "Sort by day"], steps: P });
 Object.assign(LESSONS.find((l) => l.id === "mix-5"), { plan: ["Read the bookings from the database", "Show them in a list", "Keep the typed name in state", "On click, insert the name", "Read the table again and update the page"], steps: P });
-const TRACKS = ["web", "js", "sql", "react", "mix", "server", "ship", "solo", "build"];
+const TRACKS = ["web", "js", "git", "sql", "react", "mix", "server", "ship", "solo", "build"];
 LESSONS.sort((a, b) => TRACKS.indexOf(a.track) - TRACKS.indexOf(b.track));
 
 BADGES.push(
   { id: "web", name: "Page Builder", how: "Finish all web page levels", icon: "page", got: (s) => s.done.web },
-  { id: "server", name: "Backend Driver", how: "Finish all backend levels", icon: "server", got: (s) => s.done.server },
+  { id: "server", name: "Backend Builder", how: "Finish all backend levels", icon: "server", got: (s) => s.done.server },
   { id: "bugs", name: "Bug Hunter", how: "Finish every Fix it level", icon: "wrench", got: (s) => s.bugs },
   { id: "talk", name: "Interview Ready", how: "Answer 15 interview questions well", icon: "speech", got: (s) => s.talks >= 15 },
   { id: "app", name: "Full-Stack Developer", how: "Finish the clinic app", icon: "road", got: (s) => s.done.build }

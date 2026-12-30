@@ -1,13 +1,14 @@
-# Code Jeepney
+# Kodiskarte
 
 A learning game for beginners who want to become full-stack developers. You learn, then you write real code in the browser, and the game checks it.
 
-- **144 levels** (Easy, Intermediate and Hard) in 9 lines: web pages, JavaScript, SQL, React, mixing them, backend, Git, testing, Docker and CI, coding alone, and a final project
+- **158 levels** (Easy, Intermediate and Hard) in 10 topics: web pages, JavaScript, Git and GitHub, SQL, React, mixing them, backend, testing, Docker and CI, coding alone, and a final project
 - **Real practice:** React, SQL and an Express-style API run in the page, with no installation
 - **Backend topics:** REST, validation, MVC, logins, password hashing, rate limits, caching, queues, transactions, SQL injection, sessions, tokens, payments, live updates and a server overload simulator
+- **Git practice:** clone, pull, conflicts, undo, stash and pull requests, with pretend repositories that behave like real ones
 - **Final project:** a clinic booking system where your own table, model, API and page work together
 - **Made to remember:** guess before you run, plan before you code, explain in your own words, and review after 1, 3, 7, 16 and 35 days
-- **Interview practice** with 38 common questions
+- **Interview practice** with 43 common questions
 
 ## Play
 

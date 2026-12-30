@@ -1,4 +1,4 @@
-// The player's driver, the saved game, and the login.
+// The player's character, the saved game, and the login.
 
 // ---------- Saved game ----------
 const KEY = "code-jeepney-v2";
@@ -26,15 +26,15 @@ function join(a, b) {
   return out;
 }
 
-// ---------- Driver and jeepney ----------
+// ---------- Character and thread color ----------
 const LOOKS = {
   skin: { label: "Skin", items: [["Light", "#f3cfa8"], ["Tan", "#d9a06b"], ["Brown", "#a9693c"], ["Deep", "#6f4226"]] },
   hair: { label: "Hair", items: [["Short"], ["Long"], ["Curly"], ["Cap"]] },
   shirt: { label: "Shirt", items: [["Blue", "#1f5fd0"], ["Green", "#1e8a4c"], ["Pink", "#d6457f"], ["White", "#f4f6f8"], ["Purple", "#6f42b5"]] },
-  jeep: { label: "Jeepney paint", items: [["Red", "#d22b22", 0], ["Teal", "#0b7d86", 0], ["Purple", "#6f42b5", 1], ["Green", "#1e8a4c", 1], ["Midnight", "#28305c", 2], ["Gold", "#b8860b", 3]] }
+  jeep: { label: "Thread color", items: [["Rose", "#f3b6c3", 0], ["Mint", "#a9dcc6", 0], ["Lilac", "#d6bdf2", 1], ["Sky", "#aed2f3", 1], ["Pearl", "#f4ede6", 2], ["Gold", "#efc66b", 3]] } // Called "jeep" in old saves
 };
 const look = (k) => LOOKS[k].items[(game.me && game.me[k]) || 0] || LOOKS[k].items[0];
-const myName = () => (game.me && String(game.me.name || "").slice(0, 20)) || "Driver";
+const myName = () => (game.me && String(game.me.name || "").slice(0, 20)) || "friend";
 
 function face(pick = (k) => look(k)) {
   const hair = pick("hair")[0], dark = "#2a1c17";
@@ -42,9 +42,9 @@ function face(pick = (k) => look(k)) {
     Short: `<path d="M27 42q-2-24 23-24t23 24q-4-12-12-14-14 5-26 1-6 4-8 13z" fill="${dark}"/>`,
     Long: `<path d="M27 42q-2-24 23-24t23 24q-4-12-12-14-14 5-26 1-6 4-8 13z" fill="${dark}"/>`,
     Curly: `<g fill="${dark}"><circle cx="31" cy="31" r="9"/><circle cx="41" cy="23" r="10"/><circle cx="54" cy="21" r="10"/><circle cx="66" cy="28" r="9"/><circle cx="71" cy="37" r="6"/><circle cx="28" cy="39" r="6"/></g>`,
-    Cap: `<path d="M27 37q0-20 23-20t23 20z" fill="#ffc81e"/><path d="M50 32h31q3 5-3 6H50z" fill="#1b2140"/>`
+    Cap: `<path d="M27 37q0-20 23-20t23 20z" fill="#e0718c"/><path d="M50 32h31q3 5-3 6H50z" fill="#1b2140"/>`
   };
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#a9def5"/>
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#f6dfe6"/>
     ${hair === "Long" ? `<path d="M25 44q0-28 25-28t25 28v32H25z" fill="${dark}"/>` : ""}
     <path d="M16 100q0-26 34-26t34 26z" fill="${pick("shirt")[1]}"/><path d="M42 62h16v14q-8 7-16 0z" fill="${pick("skin")[1]}"/>
     <ellipse cx="50" cy="45" rx="22" ry="24" fill="${pick("skin")[1]}"/>${tops[hair]}
@@ -53,7 +53,7 @@ function face(pick = (k) => look(k)) {
 }
 
 function paint() {
-  document.documentElement.style.setProperty("--jeep", look("jeep")[1]);
+  document.documentElement.style.setProperty("--thread", look("jeep")[1]);
   document.querySelectorAll(".my-face").forEach((n) => { n.innerHTML = face(); });
 }
 
@@ -62,7 +62,7 @@ function editDriver(then) {
   afterDriver = then || null;
   const rank = RANKS.filter((r) => xp() >= r.xp).length - 1, box = el("looks"), draw = () => {
     el("me-face").innerHTML = face((k) => LOOKS[k].items[+(new FormData(el("me-form")).get(k) || 0)]);
-    el("me-jeep").style.setProperty("--jeep", LOOKS.jeep.items[+(new FormData(el("me-form")).get("jeep") || 0)][1]);
+    el("me-cloth").innerHTML = weave(Array(12).fill("done"), 4); el("me-cloth").style.setProperty("--thread", LOOKS.jeep.items[+(new FormData(el("me-form")).get("jeep") || 0)][1]);
   };
   el("me-name").value = game.me ? myName() : "";
   box.replaceChildren(...Object.entries(LOOKS).map(([k, group]) => {
@@ -79,7 +79,7 @@ function editDriver(then) {
 el("me-form").onsubmit = (e) => {
   e.preventDefault();
   const f = new FormData(el("me-form"));
-  game.me = { name: String(f.get("name")).trim().slice(0, 20) || "Driver", t: Date.now() };
+  game.me = { name: String(f.get("name")).trim().slice(0, 20) || "Friend", t: Date.now() };
   for (const k of Object.keys(LOOKS)) game.me[k] = +(f.get(k) || 0);
   save(); paint(); el("me-box").close();
   const then = afterDriver; afterDriver = null;
@@ -130,7 +130,7 @@ function accountSay(text, bad) { el("login-say").textContent = text; el("login-s
 function openAccount(mode) {
   const m = mode || (user ? "in" : "out");
   el("login-h").textContent = { in: "My account", out: "Save on every device", reset: "Choose a new password" }[m];
-  el("login-who").textContent = m === "in" ? `Signed in as ${user.email}` : m === "out" ? "Sign in, and your driver and progress will follow you." : "";
+  el("login-who").textContent = m === "in" ? `Signed in as ${user.email}` : m === "out" ? "Sign in, and your character and progress will follow you." : "";
   el("google-row").hidden = m !== "out"; el("login-form").hidden = m === "in"; el("email-row").hidden = m === "reset"; el("login-email").required = m === "out";
   el("login-pass").autocomplete = m === "reset" ? "new-password" : "current-password";
   el("sign-in").hidden = el("sign-up").hidden = el("forgot").hidden = m !== "out";

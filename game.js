@@ -1,13 +1,14 @@
-// The game itself: the route, the steps of a level, review and interview practice.
+// The game itself: the home screen, the steps of a level, review and interview practice.
 
 const LINES = {
   web: ["Web pages", "HTML and CSS: what people see", "Start here if you are new"],
   js: ["JavaScript", "Values, choices, functions and lists", "Good for beginners"],
+  git: ["GitHub", "Save, share and build code with a team", "Good for beginners"],
   sql: ["Database", "Save, find and change data with SQL", "Good for beginners"],
   react: ["React", "Pages that react to clicks and typing", "Best after JavaScript"],
   mix: ["Mix them", "JavaScript, React and a database together", "Best after JavaScript, Database and React"],
   server: ["Backend", "APIs, MVC, logins, queues and busy servers", "Best after JavaScript and Database"],
-  ship: ["Tools of the job", "Git, tests, secrets and going online", "Best after JavaScript"],
+  ship: ["Tools of the job", "Tests, secrets, Docker and going online", "Best after JavaScript"],
   solo: ["Code alone", "An empty page and almost no help", "Best after JavaScript and React"],
   build: ["Clinic app", "Build a real system from start to finish", "The last line: uses everything"]
 };
@@ -59,7 +60,21 @@ const mark = (name) => document.querySelector(`[data-go=${name}]`).setAttribute(
 document.querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => { ({ home: () => showHome(true), review: showReview, interview: showInterview })[b.dataset.go](); window.scrollTo(0, 0); }; });
 el("brand").onclick = () => { showHome(true); window.scrollTo(0, 0); };
 
-// ---------- Route ----------
+// ---------- The cloth: every level is one woven piece ----------
+const pieceOf = (l) => (isDone(l) ? "done" : l === LESSONS[nextIndex()] ? "now" : "");
+function weave(states, cols) {
+  const rows = Math.ceil(states.length / cols), far = (n, all) => Math.min(n, all - 1 - n); // Mirrored, so the finished cloth is even
+  let out = "";
+  for (let i = 0; i < rows * cols; i++) {
+    const c = i % cols, r = Math.floor(i / cols), kind = (far(c, cols) + far(r, rows)) % 3;
+    const ring = (s) => `M10 ${10 - s}L${10 + s} 10L10 ${10 + s}L${10 - s} 10Z`;
+    out += `<g class="${i < states.length ? states[i] : states.every((s) => s === "done") ? "done" : "edge"}" transform="translate(${c * 20} ${r * 20})"><path class="a" d="${ring(9.4)}"/>${kind < 2 ? `<path class="b" d="${ring(6)}"/>` : ""}<path class="${kind === 1 ? "a" : "c"}" d="${ring(kind === 2 ? 4 : 2.8)}"/></g>`;
+  }
+  return `<svg viewBox="0 0 ${cols * 20} ${rows * 20}">${out}</svg>`;
+}
+const strip = (list) => list.map((l) => `<i class="${pieceOf(l)}"></i>`).join("");
+
+// ---------- Home ----------
 function stopButton(l) {
   const i = LESSONS.indexOf(l), rec = game.levels[l.id], open = isOpen(i), b = make("button", ["stop", rec && "done", i === nextIndex() && "now", !open && "shut"].filter(Boolean).join(" "));
   b.dataset.line = l.track;
@@ -82,7 +97,7 @@ function drawTopics() {
   el("topics").replaceChildren(...Object.entries(LINES).filter(([t]) => onLine(t).some(inPace)).map(([t, [name, about, tip]]) => {
     const list = onLine(t).filter(inPace), n = list.filter(isDone).length, on = openLine === t;
     const box = make("div", "topic" + (on ? " on" : "")); box.dataset.line = t;
-    const top = make("button", "topic-top", `<span><b>${name}</b><small>${on ? tip : about}</small></span><span class="count">${n} of ${list.length}</span>`);
+    const top = make("button", "topic-top", `<span><b>${name}</b><small>${on ? tip : about}</small></span><span class="strip" aria-hidden="true">${strip(list)}</span><span class="count">${n} of ${list.length}</span>`);
     top.setAttribute("aria-expanded", on);
     top.onclick = () => { openLine = on ? null : t; game.focus = on ? null : t; save(); showHome(false); const again = el("topics").querySelector(`[data-line=${t}] .topic-top`); again.focus({ preventScroll: true }); again.scrollIntoView({ block: "nearest" }); };
     box.append(top);
@@ -113,19 +128,23 @@ el("find").oninput = () => {
 
 function showHome(focus) {
   showScreen("home"); mark("home");
-  document.title = "Code Jeepney";
+  document.title = "Kodiskarte";
   const next = nextIndex(), total = xp(), s = stats(), target = LESSONS[next];
-  el("next-line").textContent = target ? `${s.finished ? `Next stop, ${myName()}` : "First stop"}: ${LINES[target.track][0]}, ${PACE[target.level]}` : "End of the route";
-  el("next-title").textContent = target ? target.title : "End of the route";
+  el("next-line").textContent = target ? `${s.finished ? `Next for ${myName()}` : "Start here"}: ${LINES[target.track][0]}, ${PACE[target.level]}` : "You finished every level";
+  el("next-title").textContent = target ? target.title : "Tapos na!";
   el("next-goal").textContent = target ? GOALS[target.id] + "." : "Play any level again to get more stars, and keep your interview answers fresh.";
   el("play").hidden = !target;
   el("play").textContent = s.finished ? "Continue" : "Start learning";
   el("play").onclick = () => (game.me ? openLevel(next) : editDriver(() => openLevel(next)));
-  el("me-label").textContent = game.me ? myName() : "Make my driver";
+  el("me-label").textContent = game.me ? myName() : "Make my character";
 
   const rank = RANKS.filter((r) => total >= r.xp).pop(), up = RANKS[RANKS.indexOf(rank) + 1];
   const count = game.days[today()] || 0;
   el("progress").textContent = `${rank.name}, ${total} XP${up ? ` of ${up.xp}` : ""}. ${count >= DAILY ? "Today's goal is done!" : `Today: ${count} of ${DAILY} levels.`}`;
+  const woven = LESSONS.filter(isDone).length;
+  el("cloth").innerHTML = weave(LESSONS.map(pieceOf), 16);
+  el("cloth").firstChild.setAttribute("aria-hidden", "true");
+  el("cloth-line").textContent = `${woven} of ${LESSONS.length} pieces woven. ${target ? "Finish a level to add the next one." : "Your cloth is complete!"}`;
   const n = dueNow().length;
   el("due-line").hidden = !n;
   el("due-line").querySelector("span").textContent = `${n} ${n === 1 ? "lesson is" : "lessons are"} ready to review.`;
@@ -181,6 +200,7 @@ function openLevel(i) {
   const l = LESSONS[i], group = onLine(l.track), kind = kindOf(l);
   el("eyebrow").textContent = `${LINES[l.track][0]}, ${PACE[l.level]}${l.project ? " project" : ""}, level ${group.indexOf(l) + 1} of ${group.length}`;
   el("title").textContent = l.title;
+  el("strip").innerHTML = group.map((x) => `<i class="${x === l ? "now" : isDone(x) ? "done" : ""}"></i>`).join("");
   el("uses").textContent = l.uses ? `Uses what you learned in: ${l.uses.map((id) => LESSONS.find((x) => x.id === id).title).join(", ")}` : "";
   el("goal").innerHTML = `<strong>Your goal:</strong> ${GOALS[l.id]}`;
   el("learn").innerHTML = l.learn.map((x) => `<p>${x}</p>`).join("");
@@ -201,7 +221,7 @@ function openLevel(i) {
     const d = new SQL.Database(); d.exec(text(l.seed));
     el("tables").replaceChildren(...tablesIn(d).map(drawTable)); el("data").hidden = false; d.close();
   }).catch(() => {});
-  document.title = `${l.title} - Code Jeepney`;
+  document.title = `${l.title} - Kodiskarte`;
   goStep(stepsOf(l)[0]);
 }
 
@@ -421,7 +441,7 @@ function ask() {
 function freeQuiz(title, line, list, end) {
   showScreen("level"); step = "quiz";
   el("eyebrow").textContent = line; el("title").textContent = title; el("uses").textContent = ""; el("steps").replaceChildren();
-  document.title = `${title} - Code Jeepney`;
+  document.title = `${title} - Kodiskarte`;
   quiz = { list, at: 0, wrong: new Set(), free: true, end };
   showStep("quiz"); ask();
 }
@@ -465,7 +485,7 @@ function showReview() {
     return;
   }
   showScreen("practice"); mark("review");
-  document.title = "Review - Code Jeepney";
+  document.title = "Review - Kodiskarte";
   el("practice-h").textContent = "Nothing to review now";
   const soon = Object.values(game.due).map((d) => d.at).sort((a, b) => a - b)[0];
   el("practice-line").textContent = soon ? `Your next review is ready on ${new Date(soon).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}. Waiting a little before you review helps you remember.` : "Finish a level with a quiz, and it will come back here tomorrow.";
@@ -477,7 +497,7 @@ function showReview() {
 let talkTopic = "all", talkLast = "";
 function showInterview() {
   showScreen("practice"); mark("interview");
-  document.title = "Interview practice - Code Jeepney";
+  document.title = "Interview practice - Kodiskarte";
   const list = INTERVIEW.filter((x) => talkTopic === "all" || x.topic === talkTopic), known = list.filter((x) => game.talk[x.id] && game.talk[x.id].ok).length;
   el("practice-h").textContent = "Interview practice";
   el("practice-line").textContent = `Answer out loud or in writing, then compare. You answered ${known} of ${list.length} well.`;
@@ -519,7 +539,8 @@ function finish(perfect) {
   save();
 
   const next = nextIndex(), count = game.days[today()];
-  el("win-h").textContent = l.id === "app-7" ? "Your clinic is open!" : next < 0 ? "End of the route!" : l.project ? "Project built!" : "Level complete!";
+  el("win-piece").innerHTML = weave(["done"], 1);
+  el("win-h").textContent = l.id === "app-7" ? "Your clinic is open!" : next < 0 ? "You finished it all!" : l.project ? "Project built!" : "Level complete!";
   el("stars").innerHTML = [1, 2, 3].map((n) => icon("star", n > stars ? "off" : "")).join("") + `<span class="sr">${stars} of 3 stars</span>`;
   el("win-xp").textContent = gained ? `+${gained} XP` : "You already have the best score here";
   el("win-goal").textContent = count === DAILY ? "You reached today's goal!" : "";

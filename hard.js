@@ -270,9 +270,11 @@ console.log(await loadPage());
 console.log(Date.now() - start, "ms");`,
     pick: ["loadPage"],
     check: async (t) => {
-      const start = Date.now(), r = await t.pick.loadPage(), ms = Date.now() - start;
+      let start = Date.now(), r = await t.pick.loadPage(), ms = Date.now() - start;
       if (!r || r.user !== "Ken" || r.trips !== 12 || r.news !== "New route!") return "The result should still be { user, trips, news } with the same values.";
       if (ms < 50) return "Too fast! Keep the three get functions as they are.";
+      // A busy phone can be slow once, so keep the best of a few tries. One by one always needs 180 ms.
+      for (let i = 0; i < 6 && ms >= 140; i++) { start = Date.now(); await t.pick.loadPage(); ms = Math.min(ms, Date.now() - start); }
       return ms < 140 || `It still takes ${ms} ms, so the jobs still wait for each other.`;
     },
     quiz: [
@@ -1585,7 +1587,7 @@ for (const l of HARDER) {
 }
 LESSONS.sort((a, b) => TRACKS.indexOf(a.track) - TRACKS.indexOf(b.track) || a.level - b.level);
 RANKS[2].xp = 3500; RANKS[3].xp = 9000;
-BADGES.push({ id: "hard", name: "Hari ng Kalsada", how: "Finish 10 Hard levels", icon: "star", got: () => LESSONS.filter((l) => l.level === 3 && isDone(l)).length >= 10 });
+BADGES.push({ id: "hard", name: "Hari ng Diskarte", how: "Finish 10 Hard levels", icon: "star", got: () => LESSONS.filter((l) => l.level === 3 && isDone(l)).length >= 10 });
 
 INTERVIEW.push(...[
   ["js", "What is a closure?", "A function remembers the variables from the place where it was made, even after that place is finished. For example, debounce returns a function that still remembers its timer."],

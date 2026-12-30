@@ -172,12 +172,12 @@ const BADGES = [
   { id: "builder", name: "Builder", how: "Finish a project", icon: "block", got: (s) => s.projects >= 1 },
   { id: "quiz", name: "Quiz Star", how: "Get 5 quizzes right with no mistakes", icon: "star", got: (s) => s.perfect >= 5 },
   { id: "solo", name: "No Map Needed", how: "Finish 5 levels without help", icon: "wheel", got: (s) => s.solo >= 5 },
-  { id: "days", name: "Regular Rider", how: "Finish a level on 3 different days", icon: "sun", got: (s) => s.days >= 3 },
+  { id: "days", name: "Araw-araw", how: "Finish a level on 3 different days", icon: "sun", got: (s) => s.days >= 3 },
   { id: "js", name: "JavaScript License", how: "Finish all JavaScript levels", icon: "js", got: (s) => s.js },
   { id: "react", name: "React License", how: "Finish all React levels", icon: "atom", got: (s) => s.react }
 ];
 
 const RANKS = [
-  { xp: 0, name: "Passenger" }, { xp: 300, name: "Conductor" },
-  { xp: 1100, name: "Driver" }, { xp: 2200, name: "Master Driver" }
+  { xp: 0, name: "Baguhan" }, { xp: 300, name: "Masipag" },
+  { xp: 1100, name: "Madiskarte" }, { xp: 2200, name: "Maestro" }
 ];

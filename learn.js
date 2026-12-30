@@ -260,5 +260,5 @@ const EXPLAIN = {
 
 BADGES.push(
   { id: "words", name: "Good Teacher", how: "Explain 3 projects in your own words", icon: "speech", got: (s) => s.words >= 3 },
-  { id: "road", name: "Solo Driver", how: "Finish every solo level", icon: "road", got: (s) => s.road }
+  { id: "road", name: "Solo Coder", how: "Finish every solo level", icon: "road", got: (s) => s.road }
 );

@@ -3,30 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code Jeepney</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='8' width='28' height='15' rx='4' fill='%23d22b22'/%3E%3Crect x='5' y='11' width='16' height='5' fill='%23d6f0fb'/%3E%3Crect x='2' y='17' width='28' height='3' fill='%23ffc81e'/%3E%3Ccircle cx='9' cy='24' r='4' fill='%231b2140'/%3E%3Ccircle cx='23' cy='24' r='4' fill='%231b2140'/%3E%3C/svg%3E">
+<title>Kodiskarte</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23451535'/%3E%3Cpath d='M10 1l9 9-9 9-9-9z' fill='%23f3b6c3'/%3E%3Cpath d='M10 5l5 5-5 5-5-5z' fill='%23451535'/%3E%3Cpath d='M10 8l2 2-2 2-2-2z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="jeep" viewBox="0 0 160 88">
-    <ellipse cx="80" cy="83" rx="70" ry="4" fill="#1b2140" opacity=".18"/>
-    <rect x="16" y="6" width="84" height="5" rx="2.5" fill="#1b2140"/>
-    <path d="M24 11v6M44 11v6M64 11v6M84 11v6" stroke="#1b2140" stroke-width="3"/>
-    <path d="M6 22q0-7 7-7h91q6 0 9 6l8 19 26 4q8 1 8 9v17q0 4-4 4H10q-4 0-4-4z" style="fill:var(--jeep,#d22b22)"/>
-    <path d="M6 44h141q8 2 8 9v3H6z" fill="#ffc81e"/>
-    <path d="M6 56h149v6H6z" fill="#1f5fd0"/>
-    <path d="M13 21h20v19H13zM37 21h20v19H37zM61 21h20v19H61z" fill="#d6f1fb"/>
-    <path d="M86 21h16q3 0 4 3l7 16H86z" fill="#d6f1fb"/>
-    <path d="M14 38l9-16h5l-9 16zM63 38l9-16h5l-9 16z" fill="#fff" opacity=".7"/>
-    <path d="M126 40l3-9 5 9z" fill="#e8edf2" stroke="#1b2140" stroke-width="1.5"/>
-    <circle cx="150" cy="51" r="5" fill="#fff6cf" stroke="#1b2140" stroke-width="1.5"/>
-    <rect x="146" y="66" width="13" height="6" rx="3" fill="#e8edf2" stroke="#1b2140" stroke-width="1.5"/>
-    <path d="M58 53l2.200 4.400 4.800.7-3.500 3.400.8 4.800-4.300-2.300-4.300 2.300.8-4.800-3.500-3.400 4.800-.7z" fill="#fff"/>
-    <g fill="#1b2140"><circle cx="34" cy="72" r="13"/><circle cx="124" cy="72" r="13"/></g>
-    <g fill="#e8edf2"><circle cx="34" cy="72" r="6"/><circle cx="124" cy="72" r="6"/></g>
-  </symbol>
   <symbol id="i-speech" viewBox="0 0 24 24"><path d="M3 4h18v13h-9l-5 4v-4H3z" fill="currentColor"/></symbol>
   <symbol id="i-road" viewBox="0 0 24 24"><path d="M8 2h8l6 20H2z" fill="currentColor"/><path d="M12 4v3M12 10v4M12 17v4" stroke="#ffc81e" stroke-width="2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5.500 5.500L20 6.500" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
@@ -46,7 +29,7 @@
 </svg>
 
 <header class="top">
-  <button id="brand" class="brand"><span>Code Jeepney</span></button>
+  <button id="brand" class="brand"><span>Kodiskarte</span></button>
   <nav aria-label="Main">
     <button data-go="home" aria-current="page">Learn</button>
     <button data-go="review">Review<b id="due-count" hidden></b></button>
@@ -61,12 +44,15 @@
 
 <main id="home">
   <section class="next" aria-labelledby="next-title">
+    <div>
     <p id="next-line" class="over"></p>
     <h1 id="next-title" tabindex="-1"></h1>
     <p id="next-goal"></p>
     <button id="play" class="go"></button>
     <p id="progress" class="note"></p>
     <p id="due-line" hidden><span></span> <button id="due-go" class="link">Review now</button></p>
+    </div>
+    <figure><div id="cloth"></div><figcaption id="cloth-line"></figcaption></figure>
   </section>
 
   <section aria-labelledby="topics-h">
@@ -94,13 +80,14 @@
 <main id="level" hidden>
   <div class="band">
   <div class="level-top">
-    <button id="back" class="soft">Back to route</button>
+    <button id="back" class="soft">All topics</button>
     <ol id="steps" class="steps"></ol>
   </div>
   <header class="level-head">
     <p id="eyebrow" class="over"></p>
     <h1 id="title" tabindex="-1"></h1>
     <p id="uses" class="uses"></p>
+    <div id="strip" class="strip" aria-hidden="true"></div>
   </header>
   </div>
 
@@ -208,27 +195,27 @@
     <h2 id="score"></h2>
     <p id="score-line"></p>
     <div id="study" class="stops"></div>
-    <button id="score-back" class="go">Back to route</button>
+    <button id="score-back" class="go">All topics</button>
   </section>
 </main>
 
 <dialog id="win" aria-labelledby="win-h">
-  <svg class="win-jeep" viewBox="0 0 160 88" aria-hidden="true"><use href="#jeep"/></svg>
+  <div id="win-piece" aria-hidden="true"></div>
   <h2 id="win-h"></h2>
   <p id="stars" class="stars"></p>
   <p id="win-xp" class="win-xp"></p>
   <p id="win-goal"></p>
   <ul id="win-badges" class="new-badges"></ul>
-  <div class="actions"><button id="win-next" class="go"></button><button id="win-map" class="soft">Back to map</button></div>
+  <div class="actions"><button id="win-next" class="go"></button><button id="win-map" class="soft">All topics</button></div>
 </dialog>
 <dialog id="me-box" class="wide" aria-labelledby="me-h">
-  <h2 id="me-h">Your driver</h2>
+  <h2 id="me-h">Your character</h2>
   <form id="me-form">
-    <div class="me-show"><span id="me-face"></span><svg id="me-jeep" viewBox="0 0 160 88" aria-hidden="true"><use href="#jeep"/></svg></div>
+    <div class="me-show"><span id="me-face"></span><div id="me-cloth" aria-hidden="true"></div></div>
     <label class="field" for="me-name">Name</label>
     <input id="me-name" name="name" type="text" maxlength="20" required autocomplete="nickname">
     <div id="looks"></div>
-    <div class="actions"><button class="go">Save my driver</button><button id="me-cancel" type="button" class="soft">Cancel</button></div>
+    <div class="actions"><button class="go">Save my character</button><button id="me-cancel" type="button" class="soft">Cancel</button></div>
   </form>
 </dialog>
 
@@ -266,6 +253,7 @@
 <script src="stack.js"></script>
 <script src="hard.js"></script>
 <script src="real.js"></script>
+<script src="github.js"></script>
 
 <script src="player.js"></script>
 <script src="game.js"></script>

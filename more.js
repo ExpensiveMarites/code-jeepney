@@ -356,7 +356,7 @@ Object.assign(EXPLAIN, {
 
 BADGES.push(
   { id: "sql", name: "Database License", how: "Finish all database levels", icon: "db", got: (s) => s.sql },
-  { id: "mix", name: "Full Stack Driver", how: "Finish all Mix them levels", icon: "mix", got: (s) => s.mixed }
+  { id: "mix", name: "Mix Master", how: "Finish all Mix them levels", icon: "mix", got: (s) => s.mixed }
 );
 RANKS[2].xp = 1300; RANKS[3].xp = 3500;
 

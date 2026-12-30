@@ -423,7 +423,7 @@ function runLevel(l, source, example) {
   if (k === "react") return runReact(l, source, example);
   if (k === "sql") return runSql(l, source, example);
   if (k === "html") return example ? Promise.resolve({ logs: [], value: true }) : runHtml(l, source);
-  if (k === "git") return Promise.resolve(runGit(l, source, example));
+  if (k === "git") return Promise.resolve(l.world && !example ? runGitHub(l, source) : runGit(l, source, example));
   if (l.lib || l.seed !== undefined) return runLib(l, source, example);
   return runJs(example ? { check: "return true;" } : l, source);
 }
@@ -432,7 +432,7 @@ function runLevel(l, source, example) {
 const WORDS = {
   js: /^(const|let|function|return|if|else|for|of|while|async|await|try|catch|throw|new|import|from|export|true|false|null|undefined|typeof|type|interface|string|number|boolean)$/,
   sql: /^(SELECT|FROM|WHERE|AND|OR|ORDER|BY|DESC|ASC|LIMIT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|PRIMARY|KEY|NOT|NULL|UNIQUE|JOIN|ON|GROUP|COUNT|SUM|AVG|MAX|MIN|INTEGER|TEXT|LEFT|HAVING|CASE|WHEN|THEN|ELSE|END|AS|DISTINCT|IN)$/i,
-  git: /^(git|status|add|commit|switch|merge|push)$/
+  git: /^(git|gh|cd|echo|init|clone|status|log|add|commit|switch|branch|merge|remote|fetch|pull|push|restore|revert|reset|stash|pop|rm|pr|create)$/
 };
 const safe = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function color(code, kind) {
