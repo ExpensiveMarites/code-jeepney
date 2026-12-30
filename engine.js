@@ -424,7 +424,7 @@ function runLevel(l, source, example) {
 // ---------- Colors for code ----------
 const WORDS = {
   js: /^(const|let|function|return|if|else|for|of|while|async|await|try|catch|throw|new|import|from|export|true|false|null|undefined|typeof)$/,
-  sql: /^(SELECT|FROM|WHERE|AND|OR|ORDER|BY|DESC|ASC|LIMIT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|PRIMARY|KEY|NOT|NULL|UNIQUE|JOIN|ON|GROUP|COUNT|SUM|INTEGER|TEXT)$/i,
+  sql: /^(SELECT|FROM|WHERE|AND|OR|ORDER|BY|DESC|ASC|LIMIT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|PRIMARY|KEY|NOT|NULL|UNIQUE|JOIN|ON|GROUP|COUNT|SUM|AVG|MAX|MIN|INTEGER|TEXT|LEFT|HAVING|CASE|WHEN|THEN|ELSE|END|AS|DISTINCT|IN)$/i,
   git: /^(git|status|add|commit|switch|merge|push)$/
 };
 const safe = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

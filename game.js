@@ -11,12 +11,54 @@ const LINES = {
   solo: ["Code alone", "An empty page and almost no help", "Best after JavaScript and React"],
   build: ["Clinic app", "Build a real system from start to finish", "The last line: uses everything"]
 };
+// ---------- Karatula: painted route signs. Each row stretches to fill the board, like the real ones. ----------
+const PAINT = { lime: "#d2f500", red: "#ff5a1f", pink: "#ff5cc0", green: "#3fe867", yellow: "#ffd800", white: "#ffffff" };
+const BOARDS = {
+  web: ["Web pages", "HTML CSS", "lime", "red"], js: ["JavaScript", "functions lists", "yellow", "pink"], sql: ["Database", "SQL tables", "green", "white"],
+  react: ["React", "clicks & forms", "pink", "lime"], mix: ["Mix them", "all in one", "red", "yellow"], server: ["Backend", "API MVC queue", "lime", "green"],
+  ship: ["Git & tests", "go online", "white", "red"], solo: ["Code alone", "walang kodigo", "pink", "yellow"], build: ["Clinic app", "last trip", "red", "lime"]
+};
+// Jokes like the ones drivers put on the windshield. "Sabit" is also what a frozen program does.
+const STICKERS = ["Bawal sumabit, lalo na ang code.", "Barya lang sa umaga, bugs sa gabi.", "Basta coder, sweet lover.", "Huwag dumikit, may deadline.", "God bless our code."];
+const pen = document.createElement("canvas").getContext("2d");
+function rowsOf(words) {
+  const w = words.split(" "), n = words.length > 26 ? 3 : words.length > 11 && w.length > 1 ? 2 : 1;
+  let best = null;
+  const cut = (from, left, out) => {
+    if (left === 1) { const all = [...out, w.slice(from).join(" ")], long = Math.max(...all.map((x) => x.length)); if (!best || long < best.long) best = { long, all }; return; }
+    for (let i = from + 1; i <= w.length - left + 1; i++) cut(i, left - 1, [...out, w.slice(from, i).join(" ")]);
+  };
+  cut(0, Math.min(n, w.length), []);
+  return best.all;
+}
+function sign(rows, paints) {
+  pen.font = '900 100px "Passion One"';
+  let y = 26, out = "";
+  rows.forEach((row, i) => {
+    const text = row.toUpperCase(), wide = pen.measureText(text).width || 300, cap = (pen.measureText("H").actualBoundingBoxAscent || 65) / 100;
+    const size = Math.max(74, Math.min(168, 546 / wide * 100)), high = size * cap;
+    y += high;
+    out += `<text x="27" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" textLength="546" lengthAdjust="spacingAndGlyphs" fill="${PAINT[paints[i % paints.length]]}">${safe(text)}</text>`;
+    y += 15;
+  });
+  y += 11;
+  return `<svg class="sign" viewBox="0 0 600 ${y.toFixed(1)}" aria-hidden="true"><rect width="600" height="${y.toFixed(1)}" rx="7" fill="#17130f"/><rect x="9" y="9" width="582" height="${(y - 18).toFixed(1)}" rx="2" fill="none" stroke="${PAINT[paints[0]]}" stroke-width="4"/>${out}</svg>`;
+}
+function paintTitle(node, words, track) {
+  node.dataset.words = words; node.dataset.track = track || "";
+  const b = BOARDS[track];
+  node.innerHTML = `<span class="sr">${safe(words)}</span>${sign(rowsOf(words), b ? b.slice(2) : ["yellow", "white"])}`;
+}
+
 const DAILY = 2, DAY = 86400000;
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"); };
 const isDone = (l) => !!game.levels[l.id];
 const onLine = (t) => LESSONS.filter((l) => l.track === t);
 const lineDone = (t) => onLine(t).every(isDone);
-const missing = (l) => (l.needs || []).filter((t) => !lineDone(t));
+const PACE = { 1: "Easy", 2: "Intermediate", 3: "Hard" };
+const baseDone = (t) => onLine(t).filter((l) => l.level === 1).every(isDone); // The easy part is enough to move to another topic
+const missing = (l) => (l.needs || []).filter((t) => !baseDone(t));
+const inPace = (l) => !game.pace || l.level === game.pace;
 function isOpen(i) {
   const l = LESSONS[i], before = LESSONS[i - 1];
   if (game.unlocked || isDone(l)) return true;
@@ -24,8 +66,11 @@ function isOpen(i) {
 }
 function nextIndex() {
   const free = (l, i) => !isDone(l) && isOpen(i);
-  const mine = game.focus ? LESSONS.findIndex((l, i) => l.track === game.focus && free(l, i)) : -1;
-  return mine >= 0 ? mine : LESSONS.findIndex(free);
+  // Your topic and difficulty first. After that: all the easy levels, then intermediate, then hard.
+  const find = (ok) => { for (const n of [1, 2, 3]) { const i = LESSONS.findIndex((l, i) => l.level === n && !isDone(l) && ok(l, i)); if (i >= 0) return i; } return -1; };
+  const mine = (l) => (!game.focus || l.track === game.focus) && inPace(l);
+  for (const ok of [(l, i) => mine(l) && free(l, i), mine, (l, i) => inPace(l) && free(l, i), inPace, free]) { const i = find(ok); if (i >= 0) return i; }
+  return -1;
 }
 const xp = () => Object.values(game.levels).reduce((sum, l) => sum + l.xp, 0);
 const dueNow = () => Object.keys(game.due).filter((id) => QUIZ[id] && game.due[id].at <= Date.now());
@@ -59,8 +104,8 @@ function stopButton(l) {
   b.dataset.line = l.track;
   b.innerHTML = `<span class="dot">${rec ? icon("check") : ""}</span><span><b></b><small></small></span>${rec ? `<span class="pips" aria-hidden="true">${[1, 2, 3].map((s) => icon("star", s > rec.stars ? "off" : "")).join("")}</span>` : ""}`;
   b.querySelector("b").textContent = l.title;
-  const need = missing(l).map((t) => LINES[t][0]), before = LESSONS[i - 1];
-  b.querySelector("small").textContent = GOALS[l.id] + (open ? "" : need.length ? `. Easier after ${need.join(" and ")}` : before ? `. Easier after ${before.title}` : "");
+  const need = missing(l).map((t) => LINES[t][0]);
+  b.querySelector("small").textContent = GOALS[l.id] + (!open && need.length ? `. Easier after ${need.join(" and ")}` : "");
   b.onclick = () => openLevel(i); // You choose: a later level also opens, with a note about what is easier first
   if (rec) b.setAttribute("aria-label", `${l.title}. Finished with ${rec.stars} of 3 stars`);
   return b;
@@ -68,17 +113,28 @@ function stopButton(l) {
 
 let openLine = null;
 function drawTopics() {
-  el("topics").replaceChildren(...Object.entries(LINES).map(([t, [name, about, tip]]) => {
-    const list = onLine(t), n = list.filter(isDone).length, on = openLine === t;
+  el("pace").replaceChildren(el("pace").querySelector("legend"), ...[[0, "All levels"], ...Object.entries(PACE)].map(([n, name]) => {
+    const b = make("button"); b.textContent = name; b.dataset.pace = n; b.setAttribute("aria-pressed", (game.pace || 0) === +n);
+    b.onclick = () => { game.pace = +n; save(); showHome(false); el("pace").querySelector(`[data-pace="${n}"]`).focus({ preventScroll: true }); };
+    return b;
+  }));
+  el("topics").replaceChildren(...Object.entries(LINES).filter(([t]) => onLine(t).some(inPace)).map(([t, [name, about, tip]]) => {
+    const list = onLine(t).filter(inPace), n = list.filter(isDone).length, on = openLine === t;
     const box = make("div", "topic" + (on ? " on" : "")); box.dataset.line = t;
-    const top = make("button", "topic-top", `<span><strong>${name}</strong><small>${tip}</small></span><span class="dots" aria-hidden="true">${list.map((l) => `<i class="${isDone(l) ? "past" : ""}"></i>`).join("")}</span><span class="count">${n} of ${list.length}</span>`);
+    const b = BOARDS[t], top = make("button", "topic-top", `<span class="sr">${name}. </span>${sign([b[0], b[1]], [b[2], b[3]])}<span class="under"><span>${tip}</span><b>${n} of ${list.length}</b></span><span class="bar"><i style="width:${n / list.length * 100}%"></i></span>`);
     top.setAttribute("aria-expanded", on);
-    top.onclick = () => { openLine = on ? null : t; game.focus = on ? null : t; save(); showHome(false); const again = el("topics").querySelector(`[data-line=${t}] .topic-top`); again.focus({ preventScroll: true }); };
+    top.onclick = () => { openLine = on ? null : t; game.focus = on ? null : t; save(); showHome(false); const again = el("topics").querySelector(`[data-line=${t}] .topic-top`); again.focus({ preventScroll: true }); again.scrollIntoView({ block: "nearest" }); };
     box.append(top);
     if (on) {
-      const inside = make("div", "topic-in"), stops = make("div", "stops"), tools = make("div", "actions"), test = make("button", "soft");
+      const inside = make("div", "topic-in"), tools = make("div", "actions"), test = make("button", "soft");
       test.textContent = "Test what I know"; test.onclick = () => startTest(t);
-      tools.append(test); stops.append(...list.map(stopButton)); inside.append(para(about + "."), tools, stops); box.append(inside);
+      tools.append(test); inside.append(para(about + "."), tools);
+      for (const n of [1, 2, 3]) {
+        const part = list.filter((l) => l.level === n); if (!part.length) continue;
+        const stops = make("div", "stops"); stops.append(...part.map(stopButton));
+        inside.append(make("h3", "group", `${PACE[n]}<span>${part.filter(isDone).length} of ${part.length}</span>`), stops);
+      }
+      box.append(inside);
     }
     return box;
   }));
@@ -99,18 +155,16 @@ function showHome(focus) {
   document.title = "Code Jeepney";
   const next = nextIndex(), total = xp(), s = stats(), target = LESSONS[next];
   const list = target ? onLine(target.track) : [];
-  el("next-line").textContent = target ? `${s.finished ? `Next stop, ${myName()}` : "First stop"}: ${LINES[target.track][0]}, level ${list.indexOf(target) + 1} of ${list.length}` : "End of the route";
-  el("next-title").textContent = target ? target.title : "You finished every line";
+  el("next-line").textContent = target ? `${s.finished ? `Next stop, ${myName()}` : "First stop"}: ${LINES[target.track][0]}, ${PACE[target.level]}` : "End of the route";
+  paintTitle(el("next-title"), target ? target.title : "End of the route", target && target.track);
   el("next-goal").textContent = target ? GOALS[target.id] + "." : "Play any level again to get more stars, and keep your interview answers fresh.";
   el("play").hidden = !target;
   el("play").textContent = s.finished ? "Continue" : "Start learning";
   el("play").onclick = () => (game.me ? openLevel(next) : editDriver(() => openLevel(next)));
-  const at = list.indexOf(target), from = Math.max(0, Math.min(at - 1, list.length - 5));
-  el("strip").replaceChildren(...list.slice(from, from + 5).map((l) => {
-    const li = make("li", l === target ? "here" : isDone(l) ? "past" : ""); li.dataset.line = l.track; li.textContent = l.title;
-    if (l === target) li.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 160 88"><use href="#jeep"/></svg>`);
-    return li;
-  }));
+  const later = list.slice(list.indexOf(target) + 1).filter((l) => !isDone(l)).slice(0, 3).map((l) => l.title);
+  el("strip").textContent = later.length ? `Via ${later.join(", ")}` : "";
+  el("sticker").textContent = STICKERS[new Date().getDate() % STICKERS.length];
+  el("cab-name").textContent = game.me ? myName() : "Biyahe na!";
   el("me-label").textContent = game.me ? myName() : "Make my driver";
 
   const rank = RANKS.filter((r) => total >= r.xp).pop(), up = RANKS[RANKS.indexOf(rank) + 1];
@@ -173,8 +227,8 @@ function openLevel(i) {
   showScreen("level");
   now = i; helpUsed = 0; struggled = false; tries = 0; line = 0; quiz = null;
   const l = LESSONS[i], group = onLine(l.track), kind = kindOf(l);
-  el("eyebrow").textContent = `${LINES[l.track][0]}, ${l.project ? "project, " : ""}level ${group.indexOf(l) + 1} of ${group.length}`;
-  el("title").textContent = l.title;
+  el("eyebrow").textContent = `${LINES[l.track][0]}, ${PACE[l.level]}${l.project ? " project" : ""}, level ${group.indexOf(l) + 1} of ${group.length}`;
+  paintTitle(el("title"), l.title, l.track);
   el("uses").textContent = l.uses ? `Uses what you learned in: ${l.uses.map((id) => LESSONS.find((x) => x.id === id).title).join(", ")}` : "";
   el("goal").innerHTML = `<strong>Your goal:</strong> ${GOALS[l.id]}`;
   el("learn").innerHTML = l.learn.map((x) => `<p>${x}</p>`).join("");
@@ -183,7 +237,7 @@ function openLevel(i) {
   el("guess").value = ""; el("guess-box").hidden = kind === "html" || kind === "git";
   el("peek").hidden = !l.example; el("answer").hidden = alone(l);
   el("star-note").textContent = alone(l) ? "Try it alone first. After 3 tries, you can see one way to do it." : "No help gives 3 stars, a hint gives 2, and seeing the answer gives 1.";
-  const task = `<strong>${l.bug ? "Fix it" : l.project ? "Your project" : "Your mission"}:</strong> ${l.task}`;
+  const task = `<strong>${l.bug ? "Fix it" : l.project ? "Your project" : "Your mission"}:</strong> ${l.task}${l.know ? `<span class="know"><strong>New idea:</strong> ${l.know}</span>` : ""}`;
   el("task").innerHTML = el("o-task").innerHTML = el("sim-task").innerHTML = task;
   el("o-plan").hidden = !l.plan;
   el("o-list").replaceChildren(...(l.plan || []).map((x) => { const li = make("li"); li.textContent = x; return li; }));
@@ -414,7 +468,7 @@ function ask() {
 
 function freeQuiz(title, line, list, end) {
   showScreen("level"); step = "quiz";
-  el("eyebrow").textContent = line; el("title").textContent = title; el("uses").textContent = ""; el("steps").replaceChildren();
+  el("eyebrow").textContent = line; paintTitle(el("title"), title); el("uses").textContent = ""; el("steps").replaceChildren();
   document.title = `${title} - Code Jeepney`;
   quiz = { list, at: 0, wrong: new Set(), free: true, end };
   showStep("quiz"); ask();
@@ -431,7 +485,7 @@ const weakOnes = () => [...new Set([...quiz.wrong].map((i) => quiz.list[i].id))]
 function startTest(t) {
   const ids = onLine(t).map((l) => l.id).filter((id) => QUIZ[id]);
   const pool = ids.length ? ids : onLine(t).flatMap((l) => l.uses || []).filter((id) => QUIZ[id]);
-  const from = pool.length ? pool : LESSONS.filter((l) => l.track === "js" || l.track === "react").map((l) => l.id).filter((id) => QUIZ[id]);
+  const from = t !== "solo" ? pool : LESSONS.filter((l) => l.track === "js" || l.track === "react").map((l) => l.id).filter((id) => QUIZ[id]);
   const order = (q) => LESSONS.findIndex((l) => l.id === q.id);
   const list = some([...new Set(from)], 10).flatMap((id) => some(asks(id), 1)).sort((a, b) => order(a) - order(b)); // Easy to hard
   freeQuiz(`Test: ${LINES[t][0]}`, "This is only to find out what to study. It doesn't change your stars.", list, () => {
@@ -503,7 +557,7 @@ function giveBadges() {
 function finish(perfect) {
   const l = LESSONS[now], old = game.levels[l.id], quizzed = stepsOf(l).includes("quiz");
   if (quiz && quizzed) perfect = !quiz.wrong.size;
-  const stars = 3 - helpUsed, earned = (alone(l) || l.project ? 90 : 40) + stars * 10 + (quizzed && perfect ? 20 : 0);
+  const stars = 3 - helpUsed, earned = (l.level === 3 ? 160 : alone(l) || l.project ? 90 : 40) + stars * 10 + (quizzed && perfect ? 20 : 0);
   const best = { stars: Math.max(stars, old ? old.stars : 0), perfect: (quizzed && perfect) || !!(old && old.perfect), xp: Math.max(earned, old ? old.xp : 0) };
   const gained = best.xp - (old ? old.xp : 0);
   game.levels[l.id] = best;
@@ -557,3 +611,7 @@ el("back").onclick = el("score-back").onclick = () => { showHome(true); window.s
 
 openLine = game.focus || null;
 showHome(false);
+document.fonts.load('900 100px "Passion One"').then(() => { // Letter sizes are only right once the paint font is here
+  drawTopics();
+  document.querySelectorAll("[data-words]").forEach((n) => paintTitle(n, n.dataset.words, n.dataset.track));
+});

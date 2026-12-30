@@ -60,40 +60,54 @@
 </header>
 
 <main id="home">
-  <section class="sign-board" aria-labelledby="next-title">
-    <div class="board-main">
-      <p id="next-line" class="over"></p>
-      <h1 id="next-title" tabindex="-1"></h1>
-      <p id="next-goal"></p>
-      <button id="play" class="go"></button>
+  <section class="front" aria-labelledby="next-title">
+    <div class="glass">
+      <div class="placard">
+        <p id="next-line" class="over"></p>
+        <h1 id="next-title" tabindex="-1"></h1>
+      </div>
+      <div class="seat"><p id="sticker" lang="fil"></p>
+      <div class="wheel" aria-hidden="true"><span class="my-face"></span><svg viewBox="0 0 200 74"><path d="M18 74a82 66 0 0 1 164 0" fill="none" stroke="#17130f" stroke-width="13"/><path d="M100 74V42M100 48 46 66M100 48l54 18" stroke="#17130f" stroke-width="9" fill="none"/></svg></div></div>
+      <div class="dashboard">
+        <div><p id="next-goal"></p><p id="strip"></p></div>
+        <button id="play" class="go"></button>
+      </div>
     </div>
-    <ol id="strip" class="strip" aria-hidden="true"></ol>
+    <div class="hood">
+      <svg class="lamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#aeb6bb"/><circle cx="50" cy="50" r="41" fill="#5d666c"/><circle cx="50" cy="50" r="37" fill="#fdf6d8"/><path d="M27 24v52M42 15v70M58 15v70M73 24v52" stroke="#d9cfa5" stroke-width="3"/></svg>
+      <div class="hood-in">
+        <p id="cab-name" class="script"></p>
+        <div class="dash" aria-label="Your progress" role="group">
+          <div><h2 id="rank"></h2><div class="bar"><i id="xp-bar"></i></div><p id="xp-line"></p></div>
+          <div><h2>Today</h2><div class="bar"><i id="goal-bar"></i></div><p id="goal-line"></p></div>
+          <div><h2>Review</h2><p id="due-line"></p><button id="due-go" class="link">Review now</button></div>
+        </div>
+      </div>
+      <svg class="lamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#aeb6bb"/><circle cx="50" cy="50" r="41" fill="#5d666c"/><circle cx="50" cy="50" r="37" fill="#fdf6d8"/><path d="M27 24v52M42 15v70M58 15v70M73 24v52" stroke="#d9cfa5" stroke-width="3"/></svg>
+    </div>
   </section>
 
-  <section class="dash" aria-label="Your progress">
-    <div><h2 id="rank"></h2><div class="bar"><i id="xp-bar"></i></div><p id="xp-line"></p></div>
-    <div><h2>Today</h2><div class="bar"><i id="goal-bar"></i></div><p id="goal-line"></p></div>
-    <div><h2>Review</h2><p id="due-line"></p><button id="due-go" class="link">Review now</button></div>
-  </section>
-
-  <section aria-labelledby="topics-h">
+  <section class="stall" aria-labelledby="topics-h">
     <div class="row-head">
-      <h2 id="topics-h">What do you want to learn?</h2>
+      <h2 id="topics-h">Where are you going?</h2>
       <label class="find"><span class="sr">Find a skill</span><input id="find" type="search" placeholder="Find a skill, like login or lists" autocomplete="off"></label>
     </div>
+    <fieldset id="pace"><legend class="sr">Difficulty</legend></fieldset>
     <div id="found" class="stops" hidden></div>
     <div id="topics"></div>
+    <p class="foot">You can open any level, in any order. If you are new, start with Web pages.</p>
   </section>
 
-  <section aria-labelledby="badges-h">
-    <h2 id="badges-h">Achievements</h2>
-    <ul id="badges"></ul>
-  </section>
-  <section id="notes" aria-labelledby="notes-h" hidden>
-    <h2 id="notes-h">My notebook</h2>
-    <div id="note-list"></div>
-  </section>
-  <p class="foot">You can open any level, in any order. The easiest way is from left to right.</p>
+  <div class="back">
+    <section aria-labelledby="badges-h">
+      <h2 id="badges-h">Achievements</h2>
+      <ul id="badges"></ul>
+    </section>
+    <section id="notes" aria-labelledby="notes-h" hidden>
+      <h2 id="notes-h">My notebook</h2>
+      <div id="note-list"></div>
+    </section>
+  </div>
 </main>
 
 <main id="practice" hidden>
@@ -103,6 +117,7 @@
 </main>
 
 <main id="level" hidden>
+  <div class="band">
   <div class="level-top">
     <button id="back" class="soft">Back to route</button>
     <ol id="steps" class="steps"></ol>
@@ -112,6 +127,7 @@
     <h1 id="title" tabindex="-1"></h1>
     <p id="uses" class="uses"></p>
   </header>
+  </div>
 
   <section id="s-learn" class="split">
     <div>
@@ -244,6 +260,10 @@
 <dialog id="login" class="wide" aria-labelledby="login-h">
   <h2 id="login-h"></h2>
   <p id="login-who"></p>
+  <div id="google-row">
+    <button id="google" class="soft google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24s.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Continue with Google</button>
+    <p class="note">Or use your email:</p>
+  </div>
   <form id="login-form">
     <div id="email-row"><label class="field" for="login-email">Email</label><input id="login-email" type="email" autocomplete="email" required></div>
     <label class="field" for="login-pass">Password, at least 8 characters</label>
@@ -269,6 +289,7 @@
 <script src="learn.js"></script>
 <script src="more.js"></script>
 <script src="stack.js"></script>
+<script src="hard.js"></script>
 
 <script src="player.js"></script>
 <script src="game.js"></script>

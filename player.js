@@ -2,7 +2,7 @@
 
 // ---------- Saved game ----------
 const KEY = "code-jeepney-v2";
-const fresh = () => ({ levels: {}, drafts: {}, notes: {}, due: {}, talk: {}, built: {}, focus: null, badges: {}, days: {}, me: null, fixed: false, unlocked: false, owner: null });
+const fresh = () => ({ levels: {}, drafts: {}, notes: {}, due: {}, talk: {}, built: {}, focus: null, pace: 0, badges: {}, days: {}, me: null, fixed: false, unlocked: false, owner: null });
 let game = fresh();
 try { game = { ...game, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* start fresh */ }
 
@@ -89,6 +89,7 @@ el("me-cancel").onclick = () => el("me-box").close();
 
 // ---------- Login ----------
 const ONLINE = typeof CLOUD === "undefined" ? {} : CLOUD; // No config.js: play without a login
+const cameBack = new URLSearchParams(location.hash.slice(1) || location.search); // Read this before Supabase cleans the address
 const cloud = location.protocol.startsWith("http") && ONLINE.url && ONLINE.key && window.supabase ? window.supabase.createClient(ONLINE.url, ONLINE.key) : null;
 let user = null, syncTimer = 0, syncing = null, again = false;
 
@@ -130,7 +131,7 @@ function openAccount(mode) {
   const m = mode || (user ? "in" : "out");
   el("login-h").textContent = { in: "My account", out: "Save on every device", reset: "Choose a new password" }[m];
   el("login-who").textContent = m === "in" ? `Signed in as ${user.email}` : m === "out" ? "Sign in, and your driver and progress will follow you." : "";
-  el("login-form").hidden = m === "in"; el("email-row").hidden = m === "reset"; el("login-email").required = m === "out";
+  el("google-row").hidden = m !== "out"; el("login-form").hidden = m === "in"; el("email-row").hidden = m === "reset"; el("login-email").required = m === "out";
   el("login-pass").autocomplete = m === "reset" ? "new-password" : "current-password";
   el("sign-in").hidden = el("sign-up").hidden = el("forgot").hidden = m !== "out";
   el("new-pass").hidden = m !== "reset"; el("sign-out").hidden = m !== "in";
@@ -172,6 +173,10 @@ if (cloud) {
       }
     });
   };
+  el("google").onclick = () => withLogin(async () => {
+    const { error } = await cloud.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } }); // Google sends the player back here
+    if (error) accountSay(plain(error), true);
+  });
   el("forgot").onclick = () => {
     if (!el("login-email").reportValidity()) return;
     withLogin(async () => {
@@ -192,6 +197,10 @@ if (cloud) {
     if (event === "PASSWORD_RECOVERY") setTimeout(() => openAccount("reset"), 0);
     if (changed && user) setTimeout(async () => { await sync(); if (!el("home").hidden) showHome(false); }, 0);
   });
+  if (cameBack.get("error")) setTimeout(() => { // Google was closed or refused
+    history.replaceState(null, "", here());
+    openAccount(); accountSay("Google sign-in didn't finish. Try again, or use your email.", true);
+  }, 0);
   document.addEventListener("visibilitychange", () => { if (document.hidden && user) sync(); });
 }
 el("login-close").onclick = () => el("login").close();
