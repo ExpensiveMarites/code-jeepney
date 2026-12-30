@@ -151,9 +151,21 @@
       <div class="edit"><pre id="ink" class="code" aria-hidden="true"></pre><textarea id="editor" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="keys"></textarea></div>
       <div class="actions">
         <button id="run" class="go">Run my code</button>
+        <button id="watch-me" class="soft">Watch my code</button>
         <button id="reset" class="soft">Start over</button>
       </div>
       <p id="keys" class="note">Ctrl + Enter also runs your code. Press Esc, then Tab, to leave the code box.</p>
+      <section id="watch" class="watch" aria-labelledby="v-h" hidden>
+        <div class="v-top"><h2 id="v-h">Watch my code</h2><span id="v-count" class="note"></span><button id="v-close" class="link">Close</button></div>
+        <div id="v-code" class="code v-code" tabindex="0" aria-label="Your code"></div>
+        <p id="v-say" class="v-say" role="status"></p>
+        <div id="v-guess" class="actions" hidden><button id="v-yes" class="soft">Yes</button><button id="v-no" class="soft">No</button></div>
+        <div class="actions"><button id="v-back" class="soft">Back</button><button id="v-next" class="go">Next line</button></div>
+        <div class="v-boxes">
+          <div><h3 id="v-in-h"></h3><dl id="v-in"></dl><div id="v-out-box"><h3>Outside it</h3><dl id="v-out"></dl></div></div>
+          <div><h3>Shown so far</h3><div id="v-logs" class="messages"></div></div>
+        </div>
+      </section>
       <div id="feedback" role="status"></div>
       <section id="byahe" class="byahe" aria-label="What happens in real life" hidden></section>
       <div id="output" class="output" hidden>
@@ -258,6 +270,8 @@
 <script src="github.js"></script>
 
 <script src="byahe.js"></script>
+<script src="stories.js"></script>
+<script src="watch.js"></script>
 <script src="scene.js"></script>
 <script src="player.js"></script>
 <script src="game.js"></script>

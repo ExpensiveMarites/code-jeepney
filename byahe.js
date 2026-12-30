@@ -52,23 +52,29 @@ const REAL = {
 };
 
 let byaheNo = 0;
-function byahe(l, good) {
+function hideByahe() { byaheNo++; el("byahe").hidden = true; el("byahe").replaceChildren(); }
+// place: the id of the message that the story goes under
+function byahe(l, good, place = "feedback") {
   const s = REAL[l.id] || GENERAL[l.track], box = el("byahe"), mine = ++byaheNo, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!s) return;
+  if (el(place).nextElementSibling !== box) el(place).after(box);
   const [stops, bad, fine, sayBad, sayGood] = s, rides = good ? fine : bad;
-  const road = make("div", "b-road"), at = [10, 50, 90];
+  const road = make("div", "b-road"), at = [14, 50, 86];
   box.hidden = false; box.className = "byahe " + (good ? "b-good" : "b-bad");
   const head = make("h2"), again = make("button", "link"), say = para("", "b-say"), signs = stops.map((n, i) => { const d = make("div", "b-stop"), b = make("b"), t = make("span"); b.textContent = n; d.style.left = at[i] + "%"; d.append(b, t); road.append(d); return t; });
-  head.textContent = good ? "What happens in real life now" : "The danger in real life"; again.textContent = "Play again"; again.onclick = () => byahe(l, good);
+  head.textContent = good ? "What happens in real life now" : "The danger in real life"; again.textContent = "Play again"; again.onclick = () => byahe(l, good, place);
   say.textContent = good ? sayGood : sayBad; // The words are here from the start, so nobody has to wait for the animation
   box.replaceChildren(head, road, say, again);
   const arrive = (r) => { if (r[4]) { signs[r[1]].textContent = r[4]; signs[r[1]].className = r[3] === "bad" ? "no" : r[3] === "stop" ? "wait" : "yes"; } };
   if (calm) { rides.forEach(arrive); return; }
   const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
   async function ride(r, lane, last) {
-    const [a, b, load, end] = r, car = make("div", "b-car" + (b < a ? " back" : "")), tag = make("em"); tag.textContent = load; car.innerHTML = jeepSvg(); car.prepend(tag); car.style.top = 62 + lane * 34 + "px"; road.append(car);
-    const goal = end === "stop" ? at[a] + (at[b] - at[a]) * .62 : at[b], ms = 650 + Math.abs(goal - at[a]) * 11;
-    await car.animate([{ left: at[a] + "%" }, { left: goal + "%" }], { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }).finished;
+    const [a, b, load, end] = r, car = make("div", "b-car" + (b < a ? " back" : "")), tag = make("em"); tag.textContent = load; car.innerHTML = jeepSvg(); car.prepend(tag); car.style.top = 84 + lane * 34 + "px"; road.append(car);
+    const goal = end === "stop" ? at[a] + (at[b] - at[a]) * .62 : at[b], ms = 650 + Math.abs(goal - at[a]) * 11, how = { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" };
+    // Near the edges, a long label moves in so that no word is cut
+    const shift = (p) => { const x = road.clientWidth * p / 100, half = tag.offsetWidth / 2 - 10; return Math.round(Math.max(0, half - x) - Math.max(0, half - (road.clientWidth - x))); };
+    tag.animate([{ transform: `translateX(${shift(at[a])}px)` }, { transform: `translateX(${shift(goal)}px)` }], how);
+    await car.animate([{ left: at[a] + "%" }, { left: goal + "%" }], how).finished;
     if (mine !== byaheNo) return;
     arrive(r);
     if (end === "stop") { const gate = make("i", "b-gate"); gate.style.left = goal + (b > a ? 8 : -8) + "%"; road.append(gate); await car.animate([{ transform: "translateX(-50%)" }, { transform: "translateX(-62%)" }, { transform: "translateX(-46%)" }, { transform: "translateX(-50%)" }], { duration: 320 }).finished; await pause(350); gate.remove(); }

@@ -180,7 +180,8 @@ function clearResult() {
   el("output").hidden = true;
   el("feedback").className = "";
   el("feedback").replaceChildren();
-  byaheNo++; el("byahe").hidden = true; el("byahe").replaceChildren();
+  hideByahe();
+  hideWatch();
 }
 
 function openLevel(i) {
@@ -227,7 +228,8 @@ function goStep(name) {
     if (s === name) li.setAttribute("aria-current", "step");
     return li;
   }));
-  if (name === "code") { clearResult(); fit(); el("editor").focus({ preventScroll: true }); return; }
+  hideByahe();
+  if (name === "code") { clearResult(); el("watch-me").hidden = !canWatch(LESSONS[now]); fit(); el("editor").focus({ preventScroll: true }); return; }
   if (name === "quiz") { startQuiz(); return; }
   if (name === "explain") { startExplain(); return; }
   if (name === "warm") warmUp();
@@ -277,7 +279,7 @@ function warmUp() {
 
 // ---------- Plan: put the steps in order before coding ----------
 function startOrder() {
-  const plan = LESSONS[now].plan, say = el("o-say");
+  const l = LESSONS[now], plan = l.plan, say = el("o-say"), noCode = !stepsOf(l).includes("code"); // Then the story plays here
   let at = 0;
   el("o-done").replaceChildren(); say.className = ""; say.replaceChildren();
   let order = mixed(plan.length);
@@ -285,11 +287,13 @@ function startOrder() {
   el("o-tiles").replaceChildren(...order.map((i) => {
     const b = make("button", "choice"); b.textContent = plan[i]; b.dataset.n = i;
     b.onclick = () => {
-      if (i !== at) { say.className = "try"; say.replaceChildren(para("Something else must happen before that. What do you need first?")); return; }
+      if (i !== at) { say.className = "try"; say.replaceChildren(para("Something else must happen before that. What do you need first?")); if (noCode && el("byahe").hidden) byahe(l, false, "o-say"); return; }
       at++; say.className = ""; say.replaceChildren();
       const li = make("li"); li.textContent = plan[i]; el("o-done").append(li); b.remove();
       const left = el("o-tiles").querySelector("button");
-      if (left) left.focus(); else good(say, ["Good plan! Developers think like this before they write code."], nextName(), forward).focus();
+      if (left) { left.focus(); return; }
+      good(say, ["Good plan! Developers think like this before they write code."], nextName(), forward).focus();
+      if (noCode) byahe(l, true, "o-say");
     };
     return b;
   }));
@@ -314,10 +318,11 @@ el("sim-run").onclick = () => {
   const r = rushHour(pick), top = Math.max(...r.out.map((x) => x.ok + x.wait + x.gone)), say = el("sim-say");
   el("sim-chart").replaceChildren(...r.out.map((x) => make("div", "", [["ok", x.ok], ["wait", x.wait], ["lost", x.gone]].map(([c, v]) => `<i class="k-${c}" style="height:${v / top * 188}px"></i>`).join(""))));
   const facts = `Lost requests: ${r.lost}. Longest wait: ${r.slowest} seconds. Servers: ${pick.servers}.`;
-  if (!r.lost && r.slowest <= 3 && pick.servers <= 2) { good(say, [facts, "You saved the site! Bots are blocked, common answers come from the cache, and the rest waits in a short line."], nextName(), forward); return; }
+  if (!r.lost && r.slowest <= 3 && pick.servers <= 2) { good(say, [facts, "You saved the site! Bots are blocked, common answers come from the cache, and the rest waits in a short line."], nextName(), forward); byahe(LESSONS[now], true, "sim-say"); return; }
   tries++;
   const tip = !pick.limit ? "Many of these requests are not from students. Who are they?" : !pick.cache ? "Thousands of students read the same page. Must the server make it again each time?" : pick.servers > 2 ? "It works, but the school can pay for only 2 servers. What else can you turn on?" : !pick.queue && r.lost ? "Only a few seconds are too busy. Where could the extra work wait?" : "One server is not enough, even with all your tools.";
   say.className = "try"; say.replaceChildren(para(facts), para(tip));
+  byahe(LESSONS[now], false, "sim-say");
 };
 
 // ---------- Explain ----------
@@ -370,7 +375,7 @@ async function run() {
   el("output").hidden = react || kind === "html" ? !!result.error : !messages.length && !(result.tables && result.tables.length);
 
   if (result.error) { problem(result.error); return; }
-  if (result.value !== true) { missed(); tell("try", para("Naku, sumabit! Here is what to fix:"), para(String(result.value || "Something is still missing. Read the mission again."))); byahe(l, false); return; }
+  if (result.value !== true) { missed(); tell("try", para("Naku, sumabit! Here is what to fix:"), para(String(result.value || "Something is still missing. Read the mission again.")), ...(canWatch(l) ? [para("Not sure why? Press Watch my code, and look at each line.")] : [])); byahe(l, false); return; }
 
   if (struggled) game.fixed = true;
   if (l.track === "build") game.built[l.id] = { v: source, t: Date.now() }; // The next stages use your own code
@@ -548,7 +553,7 @@ el("win").addEventListener("close", () => { if (goingTo >= 0) openLevel(goingTo)
 // ---------- Editor and buttons ----------
 const editor = el("editor");
 let leaving = false;
-editor.addEventListener("input", () => { game.drafts[LESSONS[now].id] = { v: editor.value.slice(0, 5000), t: Date.now() }; save(); fit(); });
+editor.addEventListener("input", () => { game.drafts[LESSONS[now].id] = { v: editor.value.slice(0, 5000), t: Date.now() }; save(); fit(); hideWatch(); });
 editor.addEventListener("scroll", () => { el("ink").scrollLeft = editor.scrollLeft; el("ink").scrollTop = editor.scrollTop; });
 editor.addEventListener("blur", () => { leaving = false; });
 editor.addEventListener("keydown", (e) => {
