@@ -1,16 +1,16 @@
 // The game itself: the home screen, the steps of a level, review and interview practice.
 
 const LINES = {
-  web: ["Web pages", "HTML and CSS: what people see", "Start here if you are new"],
-  js: ["JavaScript", "Values, choices, functions and lists", "Good for beginners"],
-  git: ["GitHub", "Save, share and build code with a team", "Good for beginners"],
-  sql: ["Database", "Save, find and change data with SQL", "Good for beginners"],
-  react: ["React", "Pages that react to clicks and typing", "Best after JavaScript"],
-  mix: ["Mix them", "JavaScript, React and a database together", "Best after JavaScript, Database and React"],
-  server: ["Backend", "APIs, MVC, logins, queues and busy servers", "Best after JavaScript and Database"],
-  ship: ["Tools of the job", "Tests, secrets, Docker and going online", "Best after JavaScript"],
-  solo: ["Code alone", "An empty page and almost no help", "Best after JavaScript and React"],
-  build: ["Clinic app", "Build a real system from start to finish", "The last line: uses everything"]
+  web: ["Web pages", "via HTML and CSS", "Start here if you are new"],
+  js: ["JavaScript", "via values, functions and lists", "Good for beginners"],
+  git: ["GitHub", "via clone, pull and merge", "Good for beginners"],
+  sql: ["Database", "via SELECT, JOIN and SQL", "Good for beginners"],
+  react: ["React", "via state, props and effects", "Best after JavaScript"],
+  mix: ["Mix them", "via everything so far", "Best after JavaScript, Database and React"],
+  server: ["Backend", "via APIs, logins and queues", "Best after JavaScript and Database"],
+  ship: ["Tools of the job", "via tests, Docker and CI", "Best after JavaScript"],
+  solo: ["Code alone", "via your own diskarte", "Best after JavaScript and React"],
+  build: ["Clinic app", "via one real system", "The last line: uses everything"]
 };
 const DAILY = 2, DAY = 86400000;
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"); };
@@ -60,18 +60,8 @@ const mark = (name) => document.querySelector(`[data-go=${name}]`).setAttribute(
 document.querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => { ({ home: () => showHome(true), review: showReview, interview: showInterview })[b.dataset.go](); window.scrollTo(0, 0); }; });
 el("brand").onclick = () => { showHome(true); window.scrollTo(0, 0); };
 
-// ---------- The cloth: every level is one woven piece ----------
+// ---------- Progress road: one dash for each level ----------
 const pieceOf = (l) => (isDone(l) ? "done" : l === LESSONS[nextIndex()] ? "now" : "");
-function weave(states, cols) {
-  const rows = Math.ceil(states.length / cols), far = (n, all) => Math.min(n, all - 1 - n); // Mirrored, so the finished cloth is even
-  let out = "";
-  for (let i = 0; i < rows * cols; i++) {
-    const c = i % cols, r = Math.floor(i / cols), kind = (far(c, cols) + far(r, rows)) % 3;
-    const ring = (s) => `M10 ${10 - s}L${10 + s} 10L10 ${10 + s}L${10 - s} 10Z`;
-    out += `<g class="${i < states.length ? states[i] : states.every((s) => s === "done") ? "done" : "edge"}" transform="translate(${c * 20} ${r * 20})"><path class="a" d="${ring(9.4)}"/>${kind < 2 ? `<path class="b" d="${ring(6)}"/>` : ""}<path class="${kind === 1 ? "a" : "c"}" d="${ring(kind === 2 ? 4 : 2.8)}"/></g>`;
-  }
-  return `<svg viewBox="0 0 ${cols * 20} ${rows * 20}">${out}</svg>`;
-}
 const strip = (list) => list.map((l) => `<i class="${pieceOf(l)}"></i>`).join("");
 
 // ---------- Home ----------
@@ -130,21 +120,19 @@ function showHome(focus) {
   showScreen("home"); mark("home");
   document.title = "Kodiskarte";
   const next = nextIndex(), total = xp(), s = stats(), target = LESSONS[next];
-  el("next-line").textContent = target ? `${s.finished ? `Next for ${myName()}` : "Start here"}: ${LINES[target.track][0]}, ${PACE[target.level]}` : "You finished every level";
+  el("next-line").textContent = target ? `${s.finished ? `Next stop, ${myName()}` : "First stop"}: ${LINES[target.track][0]}, ${PACE[target.level]}` : "Last stop";
   el("next-title").textContent = target ? target.title : "Tapos na!";
   el("next-goal").textContent = target ? GOALS[target.id] + "." : "Play any level again to get more stars, and keep your interview answers fresh.";
   el("play").hidden = !target;
   el("play").textContent = s.finished ? "Continue" : "Start learning";
   el("play").onclick = () => (game.me ? openLevel(next) : editDriver(() => openLevel(next)));
-  el("me-label").textContent = game.me ? myName() : "Make my character";
+  el("me-label").textContent = game.me ? myName() : "Make my driver";
 
   const rank = RANKS.filter((r) => total >= r.xp).pop(), up = RANKS[RANKS.indexOf(rank) + 1];
   const count = game.days[today()] || 0;
   el("progress").textContent = `${rank.name}, ${total} XP${up ? ` of ${up.xp}` : ""}. ${count >= DAILY ? "Today's goal is done!" : `Today: ${count} of ${DAILY} levels.`}`;
   const woven = LESSONS.filter(isDone).length;
-  el("cloth").innerHTML = weave(LESSONS.map(pieceOf), 16);
-  el("cloth").firstChild.setAttribute("aria-hidden", "true");
-  el("cloth-line").textContent = `${woven} of ${LESSONS.length} pieces woven. ${target ? "Finish a level to add the next one." : "Your cloth is complete!"}`;
+  el("road-line").textContent = `${woven} of ${LESSONS.length} stops done.`;
   const n = dueNow().length;
   el("due-line").hidden = !n;
   el("due-line").querySelector("span").textContent = `${n} ${n === 1 ? "lesson is" : "lessons are"} ready to review.`;
@@ -192,6 +180,7 @@ function clearResult() {
   el("output").hidden = true;
   el("feedback").className = "";
   el("feedback").replaceChildren();
+  byaheNo++; el("byahe").hidden = true; el("byahe").replaceChildren();
 }
 
 function openLevel(i) {
@@ -381,12 +370,13 @@ async function run() {
   el("output").hidden = react || kind === "html" ? !!result.error : !messages.length && !(result.tables && result.tables.length);
 
   if (result.error) { problem(result.error); return; }
-  if (result.value !== true) { missed(); tell("try", para("Not yet. Here is what to fix:"), para(String(result.value || "Something is still missing. Read the mission again."))); return; }
+  if (result.value !== true) { missed(); tell("try", para("Naku, sumabit! Here is what to fix:"), para(String(result.value || "Something is still missing. Read the mission again."))); byahe(l, false); return; }
 
   if (struggled) game.fixed = true;
   if (l.track === "build") game.built[l.id] = { v: source, t: Date.now() }; // The next stages use your own code
   save();
-  good(el("feedback"), [l.bug ? "Fixed! That is what developers do every day." : alone(l) || l.project ? "It works! You built it." : "Correct! Your code works."], nextName(), forward);
+  good(el("feedback"), [l.bug ? "Fixed! That is what developers do every day." : alone(l) || l.project ? "It works! You built it." : "Ayos! Your code works."], nextName(), forward);
+  byahe(l, true);
 }
 
 function help(kind) {
@@ -539,8 +529,8 @@ function finish(perfect) {
   save();
 
   const next = nextIndex(), count = game.days[today()];
-  el("win-piece").innerHTML = weave(["done"], 1);
-  el("win-h").textContent = l.id === "app-7" ? "Your clinic is open!" : next < 0 ? "You finished it all!" : l.project ? "Project built!" : "Level complete!";
+  el("win-piece").innerHTML = jeepSvg(); // It drives in when the box opens
+  el("win-h").textContent = l.id === "app-7" ? "Your clinic is open!" : next < 0 ? "You finished it all!" : l.project ? "Project built!" : "Ayos! Level complete";
   el("stars").innerHTML = [1, 2, 3].map((n) => icon("star", n > stars ? "off" : "")).join("") + `<span class="sr">${stars} of 3 stars</span>`;
   el("win-xp").textContent = gained ? `+${gained} XP` : "You already have the best score here";
   el("win-goal").textContent = count === DAILY ? "You reached today's goal!" : "";
@@ -584,3 +574,4 @@ el("back").onclick = el("score-back").onclick = () => { showHome(true); window.s
 
 openLine = game.focus || null;
 showHome(false);
+Street.start();

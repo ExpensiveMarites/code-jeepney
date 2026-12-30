@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kodiskarte</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23451535'/%3E%3Cpath d='M10 1l9 9-9 9-9-9z' fill='%23f3b6c3'/%3E%3Cpath d='M10 5l5 5-5 5-5-5z' fill='%23451535'/%3E%3Cpath d='M10 8l2 2-2 2-2-2z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffe3d3'/%3E%3Cpath d='M4 10h17l4 6 4 1v6H4z' fill='%237fb2ea'/%3E%3Cpath d='M4 7h17v3H4zM7 12h4v4H7zM13 12h4v4h-4z' fill='%231c2747'/%3E%3Ccircle cx='10' cy='24' r='3.500' fill='%231c2747'/%3E%3Ccircle cx='23' cy='24' r='3.500' fill='%231c2747'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,20 +44,21 @@
 
 <main id="home">
   <section class="next" aria-labelledby="next-title">
+    <div id="street"></div>
+    <button id="horn" class="horn" title="Beep beep!"><span class="sr">Press the horn for a new sign: </span><span id="sign-line" aria-live="polite"></span></button>
     <div>
     <p id="next-line" class="over"></p>
     <h1 id="next-title" tabindex="-1"></h1>
     <p id="next-goal"></p>
     <button id="play" class="go"></button>
-    <p id="progress" class="note"></p>
+    <p class="note"><span id="progress"></span> <span id="road-line"></span></p>
     <p id="due-line" hidden><span></span> <button id="due-go" class="link">Review now</button></p>
     </div>
-    <figure><div id="cloth"></div><figcaption id="cloth-line"></figcaption></figure>
   </section>
 
   <section aria-labelledby="topics-h">
     <div class="row-head">
-      <h2 id="topics-h">Topics</h2>
+      <h2 id="topics-h">Where to, boss?</h2>
       <label class="find"><span class="sr">Find a skill</span><input id="find" type="search" placeholder="Find a skill, like login" autocomplete="off"></label>
     </div>
     <fieldset id="pace"><legend class="sr">Difficulty</legend></fieldset>
@@ -154,6 +155,7 @@
       </div>
       <p id="keys" class="note">Ctrl + Enter also runs your code. Press Esc, then Tab, to leave the code box.</p>
       <div id="feedback" role="status"></div>
+      <section id="byahe" class="byahe" aria-label="What happens in real life" hidden></section>
       <div id="output" class="output" hidden>
         <h2>What your code shows</h2>
         <div id="preview" class="preview"></div>
@@ -209,13 +211,13 @@
   <div class="actions"><button id="win-next" class="go"></button><button id="win-map" class="soft">All topics</button></div>
 </dialog>
 <dialog id="me-box" class="wide" aria-labelledby="me-h">
-  <h2 id="me-h">Your character</h2>
+  <h2 id="me-h">Your driver</h2>
   <form id="me-form">
-    <div class="me-show"><span id="me-face"></span><div id="me-cloth" aria-hidden="true"></div></div>
+    <div class="me-show"><span id="me-face"></span><div id="me-jeep" aria-hidden="true"></div></div>
     <label class="field" for="me-name">Name</label>
     <input id="me-name" name="name" type="text" maxlength="20" required autocomplete="nickname">
     <div id="looks"></div>
-    <div class="actions"><button class="go">Save my character</button><button id="me-cancel" type="button" class="soft">Cancel</button></div>
+    <div class="actions"><button class="go">Save my driver</button><button id="me-cancel" type="button" class="soft">Cancel</button></div>
   </form>
 </dialog>
 
@@ -255,6 +257,8 @@
 <script src="real.js"></script>
 <script src="github.js"></script>
 
+<script src="byahe.js"></script>
+<script src="scene.js"></script>
 <script src="player.js"></script>
 <script src="game.js"></script>
 </body>

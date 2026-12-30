@@ -7,6 +7,7 @@ A learning game for beginners who want to become full-stack developers. You lear
 - **Backend topics:** REST, validation, MVC, logins, password hashing, rate limits, caching, queues, transactions, SQL injection, sessions, tokens, payments, live updates and a server overload simulator
 - **Git practice:** clone, pull, conflicts, undo, stash and pull requests, with pretend repositories that behave like real ones
 - **Final project:** a clinic booking system where your own table, model, API and page work together
+- **See it in real life:** after you run your code, small jeepneys show what happens to the data, when it goes wrong and after your fix
 - **Made to remember:** guess before you run, plan before you code, explain in your own words, and review after 1, 3, 7, 16 and 35 days
 - **Interview practice** with 43 common questions
 
@@ -24,4 +25,4 @@ On Vercel, set `SUPABASE_URL` and `SUPABASE_PUBLIC_KEY` in the project settings 
 
 ## Made with
 
-Plain HTML, CSS and JavaScript, with React, Babel, sql.js, Supabase and open fonts in `vendor/` (licenses included).
+Plain HTML, CSS and JavaScript, with three.js, React, Babel, sql.js, Supabase and open fonts in `vendor/` (licenses included).
