@@ -1,0 +1,26 @@
+# Code Jeepney
+
+A learning game for beginners who want to become full-stack developers. You learn, then you write real code in the browser, and the game checks it.
+
+- **92 levels** in 9 lines: web pages, JavaScript, SQL, React, mixing them, backend, Git and testing, coding alone, and a final project
+- **Real practice:** React, SQL and an Express-style API run in the page, with no installation
+- **Backend topics:** REST, validation, MVC, logins, password hashing, rate limits, caching, queues and a server overload simulator
+- **Final project:** a clinic booking system where your own table, model, API and page work together
+- **Made to remember:** guess before you run, plan before you code, explain in your own words, and review after 1, 3, 7, 16 and 35 days
+- **Interview practice** with 30 common questions
+
+## Play
+
+Download the files and open `index.html`. Progress is saved on your device.
+
+## Login (optional)
+
+1. Make a Supabase project and run `setup/supabase.sql` in its SQL editor.
+2. Copy `config.example.js` to `config.js` and add the project URL and the **publishable** key.
+3. Open the game from a web address, such as a local server or Vercel.
+
+On Vercel, set `SUPABASE_URL` and `SUPABASE_PUBLIC_KEY` in the project settings instead.
+
+## Made with
+
+Plain HTML, CSS and JavaScript, with React, Babel, sql.js and Supabase in `vendor/` (licenses included).

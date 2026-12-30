@@ -1,0 +1,5 @@
+# Keys and settings stay on this computer
+config.js
+.env
+.env.*
+.vercel
