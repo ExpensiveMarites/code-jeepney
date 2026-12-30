@@ -46,7 +46,7 @@
 </svg>
 
 <header class="top">
-  <button id="brand" class="brand"><svg viewBox="0 0 160 88" aria-hidden="true"><use href="#jeep"/></svg><span>Code Jeepney</span></button>
+  <button id="brand" class="brand"><span>Code Jeepney</span></button>
   <nav aria-label="Main">
     <button data-go="home" aria-current="page">Learn</button>
     <button data-go="review">Review<b id="due-count" hidden></b></button>
@@ -60,54 +60,29 @@
 </header>
 
 <main id="home">
-  <section class="front" aria-labelledby="next-title">
-    <div class="glass">
-      <div class="placard">
-        <p id="next-line" class="over"></p>
-        <h1 id="next-title" tabindex="-1"></h1>
-      </div>
-      <div class="seat"><p id="sticker" lang="fil"></p>
-      <div class="wheel" aria-hidden="true"><span class="my-face"></span><svg viewBox="0 0 200 74"><path d="M18 74a82 66 0 0 1 164 0" fill="none" stroke="#17130f" stroke-width="13"/><path d="M100 74V42M100 48 46 66M100 48l54 18" stroke="#17130f" stroke-width="9" fill="none"/></svg></div></div>
-      <div class="dashboard">
-        <div><p id="next-goal"></p><p id="strip"></p></div>
-        <button id="play" class="go"></button>
-      </div>
-    </div>
-    <div class="hood">
-      <svg class="lamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#aeb6bb"/><circle cx="50" cy="50" r="41" fill="#5d666c"/><circle cx="50" cy="50" r="37" fill="#fdf6d8"/><path d="M27 24v52M42 15v70M58 15v70M73 24v52" stroke="#d9cfa5" stroke-width="3"/></svg>
-      <div class="hood-in">
-        <p id="cab-name" class="script"></p>
-        <div class="dash" aria-label="Your progress" role="group">
-          <div><h2 id="rank"></h2><div class="bar"><i id="xp-bar"></i></div><p id="xp-line"></p></div>
-          <div><h2>Today</h2><div class="bar"><i id="goal-bar"></i></div><p id="goal-line"></p></div>
-          <div><h2>Review</h2><p id="due-line"></p><button id="due-go" class="link">Review now</button></div>
-        </div>
-      </div>
-      <svg class="lamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#aeb6bb"/><circle cx="50" cy="50" r="41" fill="#5d666c"/><circle cx="50" cy="50" r="37" fill="#fdf6d8"/><path d="M27 24v52M42 15v70M58 15v70M73 24v52" stroke="#d9cfa5" stroke-width="3"/></svg>
-    </div>
+  <section class="next" aria-labelledby="next-title">
+    <p id="next-line" class="over"></p>
+    <h1 id="next-title" tabindex="-1"></h1>
+    <p id="next-goal"></p>
+    <button id="play" class="go"></button>
+    <p id="progress" class="note"></p>
+    <p id="due-line" hidden><span></span> <button id="due-go" class="link">Review now</button></p>
   </section>
 
-  <section class="stall" aria-labelledby="topics-h">
+  <section aria-labelledby="topics-h">
     <div class="row-head">
-      <h2 id="topics-h">Where are you going?</h2>
-      <label class="find"><span class="sr">Find a skill</span><input id="find" type="search" placeholder="Find a skill, like login or lists" autocomplete="off"></label>
+      <h2 id="topics-h">Topics</h2>
+      <label class="find"><span class="sr">Find a skill</span><input id="find" type="search" placeholder="Find a skill, like login" autocomplete="off"></label>
     </div>
     <fieldset id="pace"><legend class="sr">Difficulty</legend></fieldset>
     <div id="found" class="stops" hidden></div>
     <div id="topics"></div>
-    <p class="foot">You can open any level, in any order. If you are new, start with Web pages.</p>
   </section>
 
-  <div class="back">
-    <section aria-labelledby="badges-h">
-      <h2 id="badges-h">Achievements</h2>
-      <ul id="badges"></ul>
-    </section>
-    <section id="notes" aria-labelledby="notes-h" hidden>
-      <h2 id="notes-h">My notebook</h2>
-      <div id="note-list"></div>
-    </section>
-  </div>
+  <section class="extras" aria-label="Your collection">
+    <details><summary>Achievements <span id="badge-count"></span></summary><ul id="badges"></ul></details>
+    <details id="notes" hidden><summary>My notebook</summary><div id="note-list"></div></details>
+  </section>
 </main>
 
 <main id="practice" hidden>
