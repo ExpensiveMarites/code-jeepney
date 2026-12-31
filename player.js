@@ -36,28 +36,42 @@ const LOOKS = {
 const look = (k) => LOOKS[k].items[(game.me && game.me[k]) || 0] || LOOKS[k].items[0];
 const myName = () => (game.me && String(game.me.name || "").slice(0, 20)) || "friend";
 
+// A jeepney driver, with the towel on the shoulder
 function face(pick = (k) => look(k)) {
-  const hair = pick("hair")[0], dark = "#2a1c17";
-  const tops = {
-    Short: `<path d="M27 42q-2-24 23-24t23 24q-4-12-12-14-14 5-26 1-6 4-8 13z" fill="${dark}"/>`,
-    Long: `<path d="M27 42q-2-24 23-24t23 24q-4-12-12-14-14 5-26 1-6 4-8 13z" fill="${dark}"/>`,
-    Curly: `<g fill="${dark}"><circle cx="31" cy="31" r="9"/><circle cx="41" cy="23" r="10"/><circle cx="54" cy="21" r="10"/><circle cx="66" cy="28" r="9"/><circle cx="71" cy="37" r="6"/><circle cx="28" cy="39" r="6"/></g>`,
-    Cap: `<path d="M27 37q0-20 23-20t23 20z" fill="#7fb2ea"/><path d="M50 32h31q3 5-3 6H50z" fill="#1b2140"/>`
-  };
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#fff"/>
-    ${hair === "Long" ? `<path d="M25 44q0-28 25-28t25 28v32H25z" fill="${dark}"/>` : ""}
-    <path d="M16 100q0-26 34-26t34 26z" fill="${pick("shirt")[1]}"/><path d="M42 62h16v14q-8 7-16 0z" fill="${pick("skin")[1]}"/>
-    <ellipse cx="50" cy="45" rx="22" ry="24" fill="${pick("skin")[1]}"/>${tops[hair]}
-    <g fill="#1b2140"><circle cx="42" cy="46" r="2.8"/><circle cx="58" cy="46" r="2.8"/></g>
-    <path d="M41 56q9 8 18 0" stroke="#1b2140" stroke-width="2.800" fill="none" stroke-linecap="round"/></svg>`;
+  const hair = pick("hair")[0], skin = pick("skin")[1], shirt = pick("shirt")[1], dark = "#231a24", ink = "#1c2747";
+  const back = { Long: `<path d="M24 46q-3-32 26-32t26 32q0 18 6 30H18q6-12 6-30z" fill="${dark}"/>`, Curly: `<g fill="${dark}"><circle cx="26" cy="42" r="9"/><circle cx="74" cy="42" r="9"/><circle cx="27" cy="54" r="7"/><circle cx="73" cy="54" r="7"/></g>` }[hair] || "";
+  const top = {
+    Short: `<path d="M27 45q-5-25 14-30 21-7 31 7 6 9 1 23-2-9-7-13-13 2-25-4-8 5-9 11-3 1-5 6z" fill="${dark}"/><path d="M38 21q9-6 20-3" stroke="#57475c" stroke-width="2.500" fill="none" stroke-linecap="round"/>`,
+    Long: `<path d="M27 48q-3-31 23-31t23 31q-3-14-13-20-7 10-22 11-8 2-11 9z" fill="${dark}"/><path d="M40 23q8-4 17-2" stroke="#57475c" stroke-width="2.500" fill="none" stroke-linecap="round"/>`,
+    Curly: `<g fill="${dark}"><circle cx="31" cy="31" r="9"/><circle cx="40" cy="22" r="10"/><circle cx="53" cy="19" r="10"/><circle cx="65" cy="24" r="10"/><circle cx="71" cy="34" r="8"/><circle cx="48" cy="28" r="8"/></g>`,
+    Cap: `<path d="M27 44l2-10h42l2 10q-2-5-5-6H32q-3 1-5 6z" fill="${dark}"/><path d="M25 35q-1-22 25-22t25 22q-25-7-50 0z" fill="#fff"/><path d="M41 14q-5 8-5 18l28 0q0-10-5-18-9-2-18 0z" fill="var(--jeep, #7fb2ea)"/><path d="M22 37q28-13 56 0 2 3-2 4-26-8-52 0-4-1-2-4z" fill="${ink}"/>`
+  }[hair];
+  return `<svg viewBox="7 10 86 86" aria-hidden="true"><path d="M0 0h100v100H0z" fill="#b5d2f3"/>${back}
+    <path d="M10 104q0-25 27-29h26q27 4 27 29z" fill="${shirt}"/>
+    <path d="M41 62h18v14q-9 11-18 0z" fill="${skin}"/><path d="M41 67q9 8 18 0v4q-9 8-18 0z" fill="#1c2747" opacity=".16"/>
+    <path d="M37 75l4-3 9 11-7 7zM63 75l-4-3-9 11 7 7z" fill="#fff" opacity=".92"/>
+    <path d="M66 76l12 4-1 24H65z" fill="#fff"/><path d="M65.500 90h12M65.500 94h12" stroke="#7fb2ea" stroke-width="2"/>
+    <circle cx="27" cy="50" r="5.500" fill="${skin}"/><circle cx="73" cy="50" r="5.500" fill="${skin}"/>
+    <path d="M28 42q0-20 22-20t22 20v8q0 20-22 20T28 50z" fill="${skin}"/>
+    <g fill="#ff7f5c" opacity=".3"><ellipse cx="36" cy="56" rx="5" ry="3.500"/><ellipse cx="64" cy="56" rx="5" ry="3.500"/></g>${top}
+    <g fill="none" stroke="${dark}" stroke-linecap="round"><path d="M35.500 43.500q4-3 8-1M56.500 42.500q4-2 8 1" stroke-width="2.800"/><path d="M50 49q3 5-1 6" stroke-width="2" opacity=".45"/></g>
+    <g fill="${dark}"><ellipse cx="40.500" cy="50" rx="2.800" ry="3.400"/><ellipse cx="59.500" cy="50" rx="2.800" ry="3.400"/></g><g fill="#fff"><circle cx="41.500" cy="48.800" r="1"/><circle cx="60.500" cy="48.800" r="1"/></g>
+    <path d="M41 59q9 3 18 0-1 8-9 8t-9-8z" fill="#7d2b2b"/><path d="M42.500 59.500q7.500 2 15 0l-.8 2.500q-6.700 1.500-13.400 0z" fill="#fff"/></svg>`;
 }
 
 function paint() {
   document.documentElement.style.setProperty("--jeep", look("jeep")[1]);
   Street.color(look("jeep")[1]);
   document.querySelectorAll(".my-face").forEach((n) => { n.innerHTML = face(); });
-  el("me-label").textContent = game.me ? myName() : "New driver";
-  el("me-rank").textContent = game.me ? RANKS.filter((r) => xp() >= r.xp).pop().name : "Choose your look";
+  drawMe();
+}
+// The header shows your driver, and says it when your progress is not safe online
+function drawMe() {
+  if (typeof xp === "undefined") return; // The login can answer before game.js is ready. The home screen draws it then.
+  const state = el("account-state").textContent;
+  el("me-label").textContent = game.me ? myName() : "My driver";
+  el("me-btn").setAttribute("aria-label", `My driver${game.me ? ", " + myName() : ""}${state ? ". " + state : ""}`); // On small phones only the photo shows
+  el("me-rank").textContent = /^Not/.test(state) ? state : game.me ? state || RANKS.filter((r) => xp() >= r.xp).pop().name : "Choose your look";
 }
 
 let afterDriver = null;
@@ -124,9 +138,10 @@ function sync() {
 }
 
 function showAccount(state) {
-  el("account").hidden = !cloud;
-  el("account").textContent = user ? "My account" : "Sign in to save"; el("account").classList.toggle("in", !!user);
+  el("account").hidden = !cloud || !!user; // Signed in: the account is inside your driver
+  el("me-account").hidden = !user;
   el("account-state").textContent = user && state ? state : "";
+  drawMe();
 }
 
 function accountSay(text, bad) { el("login-say").textContent = text; el("login-say").className = text ? (bad ? "try say" : "good say") : ""; }
@@ -158,6 +173,7 @@ const here = () => location.origin + location.pathname;
 
 if (cloud) {
   el("account").onclick = () => openAccount();
+  el("me-account").onclick = () => { el("me-box").close(); openAccount(); };
   el("login-form").onsubmit = (e) => {
     e.preventDefault();
     const act = e.submitter ? e.submitter.id : "sign-in";

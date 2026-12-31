@@ -42,14 +42,12 @@ h1 { font-size: 2.5rem; } h2 { font-size: 1.6rem; }
 .top nav button:hover { background: #fff; } .top nav [aria-current] { font-weight: 800; }
 #due-count { margin-left: 7px; background: var(--ink); color: #fff; border-radius: 99px; padding: 1px 8px; font-size: .85rem; }
 .who { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-.acct { position: relative; } #account-state { position: absolute; inset: auto 0 6px; text-align: center; font-size: .76rem; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 .who .soft { padding: 0 18px; height: 48px; white-space: nowrap; background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 650; } .who .soft:hover { background: var(--go); border-color: var(--go); }
-.who .soft.in { background: transparent; border-color: transparent; color: var(--ink); padding: 0 12px; min-width: 124px; } .who .soft.in:hover { background: #fff; } .acct:has(#account-state:not(:empty)) .soft { padding-bottom: 16px; }
-/* The driver card: photo on the left, name and rank on the right, like a small license */
-.me { display: flex; align-items: center; height: 48px; padding: 0; background: #fff; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; text-align: left; } .me:hover { background: var(--tint); }
-.me .my-face { flex: none; align-self: stretch; width: 46px; background: var(--jeep); } .me .my-face svg { height: 44px; } .me .my-face svg > circle:first-child { fill: none; }
-.me-text { padding: 0 14px 0 11px; line-height: 1.2; } .me-text b, .me-text small { display: block; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .me-text b { font-size: 1rem; } .me-text small { font-size: .82rem; color: var(--soft-ink); }
-.my-face svg, #me-face svg { display: block; width: 100%; height: 100%; }
+/* Your driver: a round photo, your name, and one short line */
+.me { display: flex; align-items: center; gap: 11px; height: 54px; margin: -3px -8px -3px 0; padding: 0 16px 0 3px; background: none; border: 0; border-radius: 99px; text-align: left; } .me:hover { background: #fff; }
+.me .my-face { flex: none; width: 48px; height: 48px; }
+.me-text { line-height: 1.25; } .me-text b, .me-text small { display: block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .me-text b { font-size: 1.02rem; } .me-text small { font-size: .86rem; color: #44507a; }
+.my-face svg, #me-face svg { display: block; width: 100%; height: 100%; border-radius: 50%; }
 
 /* Home: the next level in front of the 3D street, then the topics */
 #home { padding-bottom: 72px; } #home > * { padding-inline: var(--side); }
@@ -150,7 +148,7 @@ dialog { background: var(--paper); border: 0; border-radius: 10px; padding: 32px
 #win { text-align: center; } #win-piece { margin: -32px -32px 20px; height: 120px; background: linear-gradient(var(--sky) 76%, #3b4668 76%); overflow: hidden; border-radius: 10px 10px 0 0; } #win-piece svg { width: 170px; margin-top: 18px; animation: park 1.1s cubic-bezier(.2,.8,.3,1.05); } @keyframes park { from { transform: translateX(-420px); } }
 .stars svg { animation: drop .45s backwards; } .stars svg:nth-child(1) { animation-delay: .7s; } .stars svg:nth-child(2) { animation-delay: .85s; } .stars svg:nth-child(3) { animation-delay: 1s; } @keyframes drop { from { opacity: 0; transform: translateY(-26px) scale(1.5); } } #win .actions { justify-content: center; } .stars { display: flex; justify-content: center; gap: 6px; margin: 10px 0; } .stars svg { width: 34px; height: 34px; color: var(--coral); } .stars .off { color: var(--line); } .win-xp { font-weight: 700; }
 .new-badges { list-style: none; margin-top: 14px; } .new-badges li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; text-align: left; background: var(--tint); border-radius: 10px; padding: 10px 14px; margin-top: 8px; } .new-badges strong { display: block; }
-.wide { width: min(560px, calc(100vw - 24px)); } .me-show { display: flex; align-items: center; gap: 18px; margin: 14px 0; } #me-face { width: 84px; height: 84px; } #me-jeep { width: 150px; } #me-jeep svg { display: block; }
+.wide { width: min(560px, calc(100vw - 24px)); } .me-show { display: flex; align-items: center; gap: 18px; margin: 14px 0; } #me-face { width: 116px; height: 116px; flex: none; } #me-jeep { width: 150px; } #me-jeep svg { display: block; }
 .google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; margin-top: 16px; } .google svg { width: 20px; height: 20px; }
 fieldset { border: 0; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; } legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
 .pick input { position: absolute; opacity: 0; } .pick span { display: flex; align-items: center; gap: 8px; border: 1px solid var(--edge); border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; } .pick i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--edge); } .pick input:checked + span { border-color: var(--ink); background: var(--tint); font-weight: 650; } .pick input:focus-visible + span { outline: 3px solid var(--go); outline-offset: 2px; } .pick.locked span { background: var(--tint); color: var(--soft-ink); cursor: default; }
@@ -167,8 +165,8 @@ fieldset { border: 0; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wr
   .topic-top { grid-template: "art text text" 1fr "art road count" / 92px minmax(0, 1fr) auto; gap: 0 12px; padding: 0; } .t-art { height: 100%; min-height: 118px; border-bottom: 0; border-right: 2px solid var(--ink); overflow: hidden; } .t-art > svg { right: 50%; bottom: 50%; height: 60px; transform: translate(50%, 50%); }
   .via, .t-text .tip { display: none; } .t-text { padding: 12px 14px 8px 2px; } .t-text b { font-size: 1.15rem; } .t-text small { font-size: .95rem; } .t-road { margin: 0 0 12px 2px; } .topic-top .count { padding-right: 14px; margin-bottom: 10px; } .t-next { min-height: 52px; padding: 6px 14px; }
 }
-@media (max-width: 420px) { .brand { font-size: 1.2rem; } .who { gap: 8px; } .who .soft { padding-inline: 11px; font-size: .92rem; } .who .soft.in { min-width: 0; padding-inline: 6px; } .top { gap: 0 6px; } .memory { grid-template-columns: 1fr; } .me-text { display: none; } .sim-chart { gap: 2px; padding: 8px; } }
-@media (max-width: 350px) { .brand { font-size: .95rem; } .who { gap: 6px; } .who .soft { padding-inline: 8px; font-size: .85rem; } }
+@media (max-width: 420px) { .brand { font-size: 1.2rem; } .who { gap: 8px; } .who .soft { padding-inline: 11px; font-size: .92rem; } .top { gap: 0 6px; } .memory { grid-template-columns: 1fr; } .who .soft:not([hidden]) ~ .me { padding-right: 3px; } .who .soft:not([hidden]) ~ .me .me-text { display: none; } .sim-chart { gap: 2px; padding: 8px; } }
+@media (max-width: 350px) { .me-text { display: none; } .me { padding-right: 3px; } .brand { font-size: .95rem; } .who { gap: 6px; } .who .soft { padding-inline: 8px; font-size: .85rem; } }
 
 /* Byahe: small jeepneys show what happens to the data */
 .byahe { margin-top: 16px; border-radius: 10px; background: var(--sky); padding: 16px 18px; overflow: hidden; } .byahe h2 { font-size: 1.05rem; } .b-say { margin-top: 12px; font-weight: 600; }

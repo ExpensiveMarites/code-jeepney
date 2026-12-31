@@ -37,7 +37,8 @@
     <span id="top-jeep" class="top-jeep" aria-hidden="true"></span>
   </nav>
   <div class="who">
-    <div class="acct"><button id="account" class="soft" hidden></button><span id="account-state" role="status"></span></div>
+    <button id="account" class="soft" hidden>Sign in to save</button>
+    <span id="account-state" class="sr" role="status"></span>
     <button id="me-btn" class="me"><span class="my-face"></span><span class="me-text"><b id="me-label"></b><small id="me-rank"></small></span></button>
   </div>
 </header>
@@ -238,7 +239,7 @@
     <label class="field" for="me-name">Name</label>
     <input id="me-name" name="name" type="text" maxlength="20" required autocomplete="nickname">
     <div id="looks"></div>
-    <div class="actions"><button class="go">Save my driver</button><button id="me-cancel" type="button" class="soft">Cancel</button></div>
+    <div class="actions"><button class="go">Save my driver</button><button id="me-cancel" type="button" class="soft">Cancel</button><button id="me-account" type="button" class="link" hidden>My account</button></div>
   </form>
 </dialog>
 
