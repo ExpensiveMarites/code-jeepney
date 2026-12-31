@@ -65,13 +65,14 @@ function paint() {
   document.querySelectorAll(".my-face").forEach((n) => { n.innerHTML = face(); });
   drawMe();
 }
-// The header shows your driver, and says it when your progress is not safe online
+// The header shows your name, and says it when your progress is not safe online
 function drawMe() {
   if (typeof xp === "undefined") return; // The login can answer before game.js is ready. The home screen draws it then.
   const state = el("account-state").textContent;
   el("me-label").textContent = game.me ? myName() : "My profile";
   el("me-btn").setAttribute("aria-label", `My profile${game.me ? ", " + myName() : ""}${state ? ". " + state : ""}`); // On small phones the state is hidden
-  el("me-rank").textContent = /^Not/.test(state) ? state : game.me ? state || RANKS.filter((r) => xp() >= r.xp).pop().name : "Add your name";
+  el("me-rank").textContent = /^Not/.test(state) ? state : game.me ? state || RANKS.filter((r) => xp() >= r.xp).pop().name : "See your progress";
+  if (el("profile").open) drawProfile();
 }
 
 let afterDriver = null;
@@ -138,7 +139,7 @@ function sync() {
 }
 
 function showAccount(state) {
-  el("account").hidden = !cloud || !!user; // Signed in: the account is inside your driver
+  el("account").hidden = !cloud || !!user; // Signed in: the account is inside your profile
   el("me-account").hidden = !user;
   el("account-state").textContent = user && state ? state : "";
   drawMe();
@@ -173,7 +174,7 @@ const here = () => location.origin + location.pathname;
 
 if (cloud) {
   el("account").onclick = () => openAccount();
-  el("me-account").onclick = () => { el("me-box").close(); openAccount(); };
+  el("me-account").onclick = () => { el("profile").close(); openAccount(); };
   el("login-form").onsubmit = (e) => {
     e.preventDefault();
     const act = e.submitter ? e.submitter.id : "sign-in";

@@ -54,3 +54,30 @@ function drawRide() {
   const soon = BADGES.filter((b) => !game.badges[b.id]).slice(0, 3);
   el("soon").replaceChildren(...(soon.length ? soon.map((b) => make("li", "", `<span class="medal">${icon(b.icon)}</span><span><strong>${b.name}</strong>${b.how}</span>`)) : [make("li", "", "You have every badge!")]));
 }
+
+// ---------- My profile: your name, rank, progress and badges ----------
+function drawProfile() {
+  const total = xp(), s = stats(), rank = RANKS.filter((r) => total >= r.xp).pop(), up = RANKS[RANKS.indexOf(rank) + 1];
+  const got = BADGES.filter((b) => game.badges[b.id]), state = el("account-state").textContent;
+  el("pro-jeep").innerHTML = jeepSvg();
+  el("pro-name").textContent = game.me ? myName() : "My profile";
+  el("pro-rank").textContent = rank.name + (state ? `. ${state}` : "");
+  el("pro-edit").textContent = game.me ? "Edit profile" : "Add your name";
+  el("pro-road").innerHTML = roadOf(up ? total - rank.xp : 1, up ? up.xp - rank.xp : 1);
+  el("pro-next").textContent = up ? `${up.xp - total} XP more to become ${up.name}.` : "You reached the highest rank!";
+  el("pro-facts").innerHTML = [["Levels done", `${s.finished} <small>of ${LESSONS.length}</small>`], ["XP", total], ["Days played", s.days], ["Badges", `${got.length} <small>of ${BADGES.length}</small>`]]
+    .map(([name, n]) => `<div><dt>${name}</dt><dd>${n}</dd></div>`).join("");
+  el("pro-topics").innerHTML = Object.entries(LINES).map(([t, [name]]) => {
+    const list = onLine(t), n = list.filter(isDone).length;
+    return `<li><span>${name}</span><small>${n} of ${list.length}</small><i style="--at:${n / list.length}" aria-hidden="true"></i></li>`;
+  }).join("");
+  el("pro-badges").hidden = !got.length; el("pro-none").hidden = !!got.length;
+  el("pro-badges").replaceChildren(...got.map((b) => make("li", "", `<span class="medal">${icon(b.icon)}</span><strong>${b.name}</strong>`)));
+  el("pro-none").textContent = got.length ? "" : `No badge yet. Your first one can be ${BADGES[0].name}: ${BADGES[0].how}.`;
+}
+function openProfile() { drawProfile(); el("profile").showModal(); el("profile").scrollTop = 0; }
+el("pro-close").onclick = () => el("profile").close();
+el("pro-edit").onclick = () => {
+  el("profile").close();
+  editDriver(() => { if (!el("home").hidden) showHome(false); openProfile(); }); // Stay on the same page, and see the new profile
+};

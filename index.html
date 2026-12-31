@@ -232,14 +232,30 @@
   <ul id="win-badges" class="new-badges"></ul>
   <div class="actions"><button id="win-next" class="go"></button><button id="win-map" class="soft">All topics</button></div>
 </dialog>
+<dialog id="profile" class="wide" aria-labelledby="pro-name">
+  <div id="pro-jeep" class="pro-jeep" aria-hidden="true"></div>
+  <div class="pro-head">
+    <div><h2 id="pro-name" tabindex="-1" autofocus></h2><p id="pro-rank"></p></div>
+    <button id="pro-edit" class="go"></button>
+  </div>
+  <div id="pro-road"></div>
+  <p id="pro-next"></p>
+  <dl id="pro-facts"></dl>
+  <h3>My topics</h3>
+  <ul id="pro-topics"></ul>
+  <h3>My badges</h3>
+  <ul id="pro-badges" class="badges"></ul>
+  <p id="pro-none"></p>
+  <div class="actions"><button id="pro-close" class="soft">Close</button><button id="me-account" type="button" class="link" hidden>My account</button></div>
+</dialog>
 <dialog id="me-box" class="wide" aria-labelledby="me-h">
-  <h2 id="me-h">Your driver</h2>
+  <h2 id="me-h">Edit my profile</h2>
   <form id="me-form">
     <div class="me-show"><span id="me-face"></span><div id="me-jeep" aria-hidden="true"></div></div>
     <label class="field" for="me-name">Name</label>
     <input id="me-name" name="name" type="text" maxlength="20" required autocomplete="nickname">
     <div id="looks"></div>
-    <div class="actions"><button class="go">Save my driver</button><button id="me-cancel" type="button" class="soft">Cancel</button><button id="me-account" type="button" class="link" hidden>My account</button></div>
+    <div class="actions"><button class="go">Save</button><button id="me-cancel" type="button" class="soft">Cancel</button></div>
   </form>
 </dialog>
 

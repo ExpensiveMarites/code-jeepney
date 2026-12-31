@@ -570,7 +570,7 @@ editor.addEventListener("keydown", (e) => {
   } else if (e.key === "Tab" && !e.shiftKey && !leaving) put("  ");
   if (e.key !== "Tab") leaving = false;
 });
-el("me-btn").onclick = () => editDriver();
+el("me-btn").onclick = openProfile;
 el("run").onclick = run;
 el("hint").onclick = () => help("hint");
 el("answer").onclick = () => help("answer");
