@@ -165,7 +165,7 @@ fieldset { border: 0; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wr
   .via, .t-text .tip { display: none; } .t-text { padding: 12px 14px 8px 2px; } .t-text b { font-size: 1.15rem; } .t-text small { font-size: .95rem; } .t-road { margin: 0 0 12px 2px; } .topic-top .count { padding-right: 14px; margin-bottom: 10px; } .t-next { min-height: 52px; padding: 6px 14px; }
 }
 @media (max-width: 420px) { .brand { font-size: 1.15rem; } .who { gap: 4px; } .who .soft { padding-inline: 11px; font-size: .92rem; } .top { gap: 0 6px; } .memory { grid-template-columns: 1fr; } .me { padding-inline: 8px; margin-right: -8px; } .who .soft:not([hidden]) ~ .me small { display: none; } .who .soft:not([hidden]) ~ .me b { max-width: 72px; font-size: .92rem; } .sim-chart { gap: 2px; padding: 8px; } }
-@media (max-width: 350px) { .me { padding-inline: 4px; margin-right: -4px; } .who .soft:not([hidden]) ~ .me b { font-size: .85rem; } .brand { font-size: .9rem; } .who { gap: 2px; } .who .soft { padding-inline: 8px; font-size: .85rem; } }
+@media (max-width: 350px) { .me { padding-inline: 4px; margin-right: -4px; } .who .soft:not([hidden]) ~ .me b { font-size: .82rem; } .brand { font-size: .9rem; } .who { gap: 2px; } .who .soft { padding-inline: 6px; font-size: .82rem; } }
 
 /* Byahe: small jeepneys show what happens to the data */
 .byahe { margin-top: 16px; border-radius: 10px; background: var(--sky); padding: 16px 18px; overflow: hidden; } .byahe h2 { font-size: 1.05rem; } .b-say { margin-top: 12px; font-weight: 600; }
