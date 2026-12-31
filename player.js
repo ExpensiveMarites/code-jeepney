@@ -69,9 +69,9 @@ function paint() {
 function drawMe() {
   if (typeof xp === "undefined") return; // The login can answer before game.js is ready. The home screen draws it then.
   const state = el("account-state").textContent;
-  el("me-label").textContent = game.me ? myName() : "My driver";
-  el("me-btn").setAttribute("aria-label", `My driver${game.me ? ", " + myName() : ""}${state ? ". " + state : ""}`); // On small phones the state is hidden
-  el("me-rank").textContent = /^Not/.test(state) ? state : game.me ? state || RANKS.filter((r) => xp() >= r.xp).pop().name : "Choose your look";
+  el("me-label").textContent = game.me ? myName() : "My profile";
+  el("me-btn").setAttribute("aria-label", `My profile${game.me ? ", " + myName() : ""}${state ? ". " + state : ""}`); // On small phones the state is hidden
+  el("me-rank").textContent = /^Not/.test(state) ? state : game.me ? state || RANKS.filter((r) => xp() >= r.xp).pop().name : "Add your name";
 }
 
 let afterDriver = null;
