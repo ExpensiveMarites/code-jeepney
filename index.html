@@ -37,9 +37,8 @@
     <span id="top-jeep" class="top-jeep" aria-hidden="true"></span>
   </nav>
   <div class="who">
-    <span id="account-state" role="status"></span>
-    <button id="account" class="soft" hidden></button>
-    <button id="me-btn" class="me"><span class="my-face"></span><span id="me-label"></span></button>
+    <div class="acct"><button id="account" class="soft" hidden></button><span id="account-state" role="status"></span></div>
+    <button id="me-btn" class="me"><span class="my-face"></span><span class="me-text"><b id="me-label"></b><small id="me-rank"></small></span></button>
   </div>
 </header>
 
@@ -67,8 +66,16 @@
     <div id="topics"></div>
   </section>
 
+  <section class="ride" aria-labelledby="ride-h">
+    <h2 id="ride-h">Your ride so far</h2>
+    <div class="ride-in">
+      <div><h3>This week</h3><ol id="week"></ol><p id="week-say"></p></div>
+      <div><h3>Next badges</h3><ul id="soon" class="badges"></ul></div>
+    </div>
+  </section>
+
   <section class="extras" aria-label="Your collection">
-    <details><summary>Achievements <span id="badge-count"></span></summary><ul id="badges"></ul></details>
+    <details><summary>All badges <span id="badge-count"></span></summary><ul id="badges" class="badges"></ul></details>
     <details id="notes" hidden><summary>My notebook</summary><div id="note-list"></div></details>
   </section>
 </main>
@@ -277,6 +284,7 @@
 <script src="watch-react.js"></script>
 <script src="scene.js"></script>
 <script src="player.js"></script>
+<script src="topics.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

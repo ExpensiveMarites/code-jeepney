@@ -83,6 +83,7 @@ function stopButton(l) {
 
 let openLine = null;
 function drawTopics() {
+  const target = LESSONS[nextIndex()];
   el("pace").replaceChildren(el("pace").querySelector("legend"), ...[[0, "All levels"], ...Object.entries(PACE)].map(([n, name]) => {
     const b = make("button"); b.textContent = name; b.dataset.pace = n; b.setAttribute("aria-pressed", (game.pace || 0) === +n);
     b.onclick = () => { game.pace = +n; save(); showHome(false); el("pace").querySelector(`[data-pace="${n}"]`).focus({ preventScroll: true }); };
@@ -91,10 +92,10 @@ function drawTopics() {
   el("topics").replaceChildren(...Object.entries(LINES).filter(([t]) => onLine(t).some(inPace)).map(([t, [name, about, tip]]) => {
     const list = onLine(t).filter(inPace), n = list.filter(isDone).length, on = openLine === t;
     const box = make("div", "topic" + (on ? " on" : "")); box.dataset.line = t;
-    const top = make("button", "topic-top", `<span><b>${name}</b><small>${on ? tip : about}</small></span><span class="strip" aria-hidden="true">${strip(list)}</span><span class="count">${n} of ${list.length}</span>`);
+    const top = make("button", "topic-top", `<span class="t-art">${artOf(t)}<span class="via">${about}</span></span><span class="t-text"><b>${name}</b><small>${PROMISE[t]}</small><small class="tip">${tip}</small></span>${roadOf(n, list.length)}<span class="count">${n} of ${list.length} levels <span aria-hidden="true">${on ? "&#9652;" : "&#9662;"}</span></span>`);
     top.setAttribute("aria-expanded", on);
     top.onclick = () => { openLine = on ? null : t; game.focus = on ? null : t; save(); showHome(false); const again = el("topics").querySelector(`[data-line=${t}] .topic-top`); again.focus({ preventScroll: true }); again.scrollIntoView({ block: "nearest" }); };
-    box.append(top);
+    box.append(top); if (!on) box.append(nextButton(list, target && target.track === t));
     if (on) {
       const inside = make("div", "topic-in"), tools = make("div", "actions"), test = make("button", "soft");
       test.textContent = "Test what I know"; test.onclick = () => startTest(t);
@@ -129,8 +130,7 @@ function showHome(focus) {
   el("next-goal").textContent = target ? GOALS[target.id] + "." : "Play any level again to get more stars, and keep your interview answers fresh.";
   el("play").hidden = !target;
   el("play").textContent = s.finished ? "Continue" : "Start learning";
-  el("play").onclick = () => (game.me ? openLevel(next) : editDriver(() => openLevel(next)));
-  el("me-label").textContent = game.me ? myName() : "Make my driver";
+  el("play").onclick = () => startLevel(next);
 
   const rank = RANKS.filter((r) => total >= r.xp).pop(), up = RANKS[RANKS.indexOf(rank) + 1];
   const count = game.days[today()] || 0;
@@ -152,7 +152,7 @@ function showHome(focus) {
     d.append(sum, para(EXPLAIN[l.id][0], "over"), para(game.notes[l.id].v)); return d;
   }));
   paint(); showAccount(user ? el("account-state").textContent : "");
-  drawTopics();
+  drawTopics(); drawRide();
   if (focus) el("next-title").focus({ preventScroll: true });
 }
 el("due-go").onclick = () => showReview();

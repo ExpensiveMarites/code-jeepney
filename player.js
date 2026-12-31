@@ -56,6 +56,8 @@ function paint() {
   document.documentElement.style.setProperty("--jeep", look("jeep")[1]);
   Street.color(look("jeep")[1]);
   document.querySelectorAll(".my-face").forEach((n) => { n.innerHTML = face(); });
+  el("me-label").textContent = game.me ? myName() : "New driver";
+  el("me-rank").textContent = game.me ? RANKS.filter((r) => xp() >= r.xp).pop().name : "Choose your look";
 }
 
 let afterDriver = null;
@@ -116,14 +118,14 @@ function sync() {
     showAccount("Saved online");
     paint();
     return true;
-  })().catch(() => { showAccount("Not saved online yet"); return false; })
+  })().catch(() => { showAccount("Not saved yet"); return false; })
     .finally(() => { syncing = null; if (again) { again = false; syncSoon(); } });
   return syncing;
 }
 
 function showAccount(state) {
   el("account").hidden = !cloud;
-  el("account").textContent = user ? "My account" : "Sign in to save";
+  el("account").textContent = user ? "My account" : "Sign in to save"; el("account").classList.toggle("in", !!user);
   el("account-state").textContent = user && state ? state : "";
 }
 
