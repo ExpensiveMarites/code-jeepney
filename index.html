@@ -34,6 +34,7 @@
     <button data-go="home" aria-current="page">Learn</button>
     <button data-go="review">Review<b id="due-count" hidden></b></button>
     <button data-go="interview">Interview</button>
+    <span id="top-jeep" class="top-jeep" aria-hidden="true"></span>
   </nav>
   <div class="who">
     <span id="account-state" role="status"></span>
@@ -157,10 +158,11 @@
       <p id="keys" class="note">Ctrl + Enter also runs your code. Press Esc, then Tab, to leave the code box.</p>
       <section id="watch" class="watch" aria-labelledby="v-h" hidden>
         <div class="v-top"><h2 id="v-h">Watch my code</h2><span id="v-count" class="note"></span><button id="v-close" class="link">Close</button></div>
+        <div id="v-page" class="v-page" hidden><h3>Your page</h3><div id="v-live" class="preview"></div><div id="v-pic" class="preview" inert></div></div>
         <div id="v-code" class="code v-code" tabindex="0" aria-label="Your code"></div>
         <p id="v-say" class="v-say" role="status"></p>
         <div id="v-guess" class="actions" hidden><button id="v-yes" class="soft">Yes</button><button id="v-no" class="soft">No</button></div>
-        <div class="actions"><button id="v-back" class="soft">Back</button><button id="v-next" class="go">Next line</button></div>
+        <div class="actions"><button id="v-back" class="soft">Back</button><button id="v-next" class="go">Next line</button><button id="v-skip" class="link" hidden>Skip to my page</button></div>
         <div class="v-boxes">
           <div><h3 id="v-in-h"></h3><dl id="v-in"></dl><div id="v-out-box"><h3>Outside it</h3><dl id="v-out"></dl></div></div>
           <div><h3>Shown so far</h3><div id="v-logs" class="messages"></div></div>
@@ -272,6 +274,7 @@
 <script src="byahe.js"></script>
 <script src="stories.js"></script>
 <script src="watch.js"></script>
+<script src="watch-react.js"></script>
 <script src="scene.js"></script>
 <script src="player.js"></script>
 <script src="game.js"></script>

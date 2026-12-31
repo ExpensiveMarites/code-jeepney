@@ -56,7 +56,11 @@ function showScreen(name) {
   const n = dueNow().length;
   el("due-count").hidden = !n; el("due-count").textContent = n;
 }
-const mark = (name) => document.querySelector(`[data-go=${name}]`).setAttribute("aria-current", "page");
+const mark = (name) => { document.querySelector(`[data-go=${name}]`).setAttribute("aria-current", "page"); parkJeep(); };
+// The jeepney in the menu stops under the page you are on
+el("top-jeep").innerHTML = jeepSvg();
+function parkJeep() { const b = document.querySelector("nav [aria-current]"); if (b) el("top-jeep").style.setProperty("--stop", `${b.offsetLeft + b.offsetWidth / 2 - 25}px`); }
+window.addEventListener("resize", parkJeep); document.fonts.ready.then(parkJeep);
 document.querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => { ({ home: () => showHome(true), review: showReview, interview: showInterview })[b.dataset.go](); window.scrollTo(0, 0); }; });
 el("brand").onclick = () => { showHome(true); window.scrollTo(0, 0); };
 
@@ -375,7 +379,7 @@ async function run() {
   el("output").hidden = react || kind === "html" ? !!result.error : !messages.length && !(result.tables && result.tables.length);
 
   if (result.error) { problem(result.error); return; }
-  if (result.value !== true) { missed(); tell("try", para("Naku, sumabit! Here is what to fix:"), para(String(result.value || "Something is still missing. Read the mission again.")), ...(canWatch(l) ? [para("Not sure why? Press Watch my code, and look at each line.")] : [])); byahe(l, false); return; }
+  if (result.value !== true) { missed(); tell("try", para("Naku, sumabit! Here is what to fix:"), para(String(result.value || "Something is still missing. Read the mission again.")), ...(canWatch(l) ? [para("Not sure why? Press Watch my code, " + (react ? "then click your page and look at each step." : "and look at each line."))] : [])); byahe(l, false); return; }
 
   if (struggled) game.fixed = true;
   if (l.track === "build") game.built[l.id] = { v: source, t: Date.now() }; // The next stages use your own code

@@ -8,7 +8,7 @@ A learning game for beginners who want to become full-stack developers. You lear
 - **Git practice:** clone, pull, conflicts, undo, stash and pull requests, with pretend repositories that behave like real ones
 - **Final project:** a clinic booking system where your own table, model, API and page work together
 - **See it in real life:** after you run your code, small jeepneys show what happens to the data, when it goes wrong and after your fix
-- **Watch my code:** see your own JavaScript run one line at a time, with the value of every variable, and guess each `if` before it happens
+- **Watch my code:** see your own JavaScript or React run one line at a time, with the value of every variable. In React, click your own page and see what each click changes
 - **Made to remember:** guess before you run, plan before you code, explain in your own words, and review after 1, 3, 7, 16 and 35 days
 - **Interview practice** with 43 common questions
 

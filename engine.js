@@ -62,7 +62,7 @@ function learnerReact(onError) {
   } };
 }
 
-function compile(source, onLog, onError, api) {
+function compile(source, onLog, onError, api, watcher) {
   const { code } = Babel.transform(source, {
     filename: "App.jsx",
     presets: [["react", { runtime: "classic" }]],
@@ -75,14 +75,14 @@ function compile(source, onLog, onError, api) {
     if (name === "react") return React;
     throw new Error(`"${name}" is not available here`);
   };
-  const App = new Function("React", "require", "exports", "console", "db", "fetch",
-    code + "\n;return typeof App !== 'undefined' ? App : exports.default;")(React, require, exports, con, api.db, api.fetch);
+  const App = new Function("React", "require", "exports", "console", "db", "fetch", "__w",
+    code + "\n;return typeof App !== 'undefined' ? App : exports.default;")(React, require, exports, con, api.db, api.fetch, watcher);
   if (typeof App !== "function") throw new Error("NoApp");
   return App;
 }
 
-function mount(source, host, onLog, onError, api) {
-  const App = compile(source, onLog, onError, api);
+function mount(source, host, onLog, onError, api, watcher) {
+  const App = compile(source, onLog, onError, api, watcher);
   const root = ReactDOM.createRoot(host);
   root.render(React.createElement(Catch, { onError }, React.createElement(App)));
   return root;
